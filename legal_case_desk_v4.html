@@ -1,0 +1,2034 @@
+<title>Legal Case Desk</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet"
+  href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+  /* Layout: left menu (Dashboard, Matters, Reminders, Documents, Advocates, Reports, Integrations);
+   top tabs (Home, Department, Matters, People, New File Set) with search beneath.
+   Stage colours: green = completed, blue = current, red = not started. */
+  :root {
+    --bg: #f3f5f8;
+    --surface: #ffffff;
+    --surface-2: #f6f8fb;
+    --fg: #172233;
+    --muted: #5b6778;
+    --line: #dfe5ee;
+    --accent: #0f766e;
+    --accent-fg: #ffffff;
+    --accent-soft: #dff2ef;
+    --side: #0f2238;
+    --side-2: #18324f;
+    --side-fg: #e7eef7;
+    --side-muted: #93a6bd;
+    --done: #17693f;
+    --done-soft: #dff1e6;
+    --now: #1f5fa8;
+    --now-soft: #dde9f7;
+    --todo: #b42318;
+    --todo-soft: #fbe1de;
+    --warn: #8a5600;
+    --warn-soft: #fbefd9;
+    --crit: #a8281f;
+    --crit-soft: #fbe4e1;
+    --info: #1f4e79;
+    --info-soft: #e3ecf6;
+    color-scheme: light;
+    --sans: "IBM Plex Sans", Arial, Helvetica, sans-serif;
+    --mono: "IBM Plex Mono", Consolas, monospace;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0c131d;
+      --surface: #152031;
+      --surface-2: #1a2739;
+      --fg: #e7ecf3;
+      --muted: #9ba8ba;
+      --line: #2a3850;
+      --accent: #4fb3a7;
+      --accent-fg: #0c131d;
+      --accent-soft: #183a38;
+      --done: #6fcf98;
+      --done-soft: #1c3a2c;
+      --now: #8db9e6;
+      --now-soft: #213552;
+      --todo: #f38b82;
+      --todo-soft: #3d2120;
+      --warn: #e8b765;
+      --warn-soft: #3b2f18;
+      --crit: #f38b82;
+      --crit-soft: #3d2120;
+      --info: #8db9e6;
+      --info-soft: #213552;
+      color-scheme: dark;
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --bg: #0c131d;
+    --surface: #152031;
+    --surface-2: #1a2739;
+    --fg: #e7ecf3;
+    --muted: #9ba8ba;
+    --line: #2a3850;
+    --accent: #4fb3a7;
+    --accent-fg: #0c131d;
+    --accent-soft: #183a38;
+    --done: #6fcf98;
+    --done-soft: #1c3a2c;
+    --now: #8db9e6;
+    --now-soft: #213552;
+    --todo: #f38b82;
+    --todo-soft: #3d2120;
+    --warn: #e8b765;
+    --warn-soft: #3b2f18;
+    --crit: #f38b82;
+    --crit-soft: #3d2120;
+    --info: #8db9e6;
+    --info-soft: #213552;
+    color-scheme: dark;
+  }
+
+  * {
+    box-sizing: border-box
+  }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font: 14px/1.45 var(--sans);
+    min-height: 100%
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+    color: inherit
+  }
+
+  h1 {
+    font-size: 19px;
+    margin: 0;
+    font-weight: 600
+  }
+
+  h2 {
+    font-size: 15px;
+    margin: 0 0 12px;
+    font-weight: 600
+  }
+
+  .muted {
+    color: var(--muted)
+  }
+
+  .mono {
+    font-family: var(--mono);
+    font-variant-numeric: tabular-nums
+  }
+
+  .num {
+    text-align: right;
+    font-family: var(--mono);
+    font-variant-numeric: tabular-nums
+  }
+
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible,
+  a:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px
+  }
+
+  button {
+    cursor: pointer
+  }
+
+  .btn {
+    background: var(--accent);
+    color: var(--accent-fg);
+    border: 0;
+    border-radius: 8px;
+    padding: 9px 14px;
+    font-weight: 600;
+    white-space: nowrap;
+    display: inline-block;
+    transition: filter .15s
+  }
+
+  .btn:hover {
+    filter: brightness(1.06)
+  }
+
+  .btn.ghost {
+    background: var(--surface);
+    color: var(--fg);
+    border: 1px solid var(--line);
+    font-weight: 500
+  }
+
+  .btn.small {
+    padding: 6px 10px;
+    font-size: 13px
+  }
+
+  .btn:disabled {
+    opacity: .45;
+    cursor: not-allowed
+  }
+
+  .pill {
+    display: inline-block;
+    font-size: 12px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    white-space: nowrap
+  }
+
+  .p-crit {
+    background: var(--crit-soft);
+    color: var(--crit);
+    border-color: transparent;
+    font-weight: 600
+  }
+
+  .p-warn {
+    background: var(--warn-soft);
+    color: var(--warn);
+    border-color: transparent;
+    font-weight: 600
+  }
+
+  .p-ok {
+    background: var(--done-soft);
+    color: var(--done);
+    border-color: transparent;
+    font-weight: 600
+  }
+
+  .p-info {
+    background: var(--info-soft);
+    color: var(--info);
+    border-color: transparent;
+    font-weight: 600
+  }
+
+  .chip {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-size: 13px;
+    color: var(--fg)
+  }
+
+  .chip[aria-pressed="true"] {
+    background: var(--accent-soft);
+    border-color: transparent;
+    font-weight: 600
+  }
+
+  /* Shell */
+  .app {
+    display: grid;
+    grid-template-columns: 232px minmax(0, 1fr);
+    min-height: 100%
+  }
+
+  .side {
+    background: var(--side);
+    color: var(--side-fg);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 18px 14px;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100dvh;
+    overflow-y: auto
+  }
+
+  .brand {
+    padding: 4px 8px
+  }
+
+  .brand b {
+    display: block;
+    font-size: 16px
+  }
+
+  .brand span {
+    font-size: 12px;
+    color: var(--side-muted)
+  }
+
+  .nav {
+    display: flex;
+    flex-direction: column;
+    gap: 2px
+  }
+
+  .nav button {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: transparent;
+    border: 0;
+    color: var(--side-fg);
+    text-align: left;
+    padding: 10px;
+    border-radius: 8px
+  }
+
+  .nav button:hover {
+    background: var(--side-2)
+  }
+
+  .nav button[aria-current="page"] {
+    background: var(--side-2);
+    font-weight: 600;
+    box-shadow: inset 3px 0 0 #4fb3a7
+  }
+
+  .nav svg {
+    width: 18px;
+    height: 18px;
+    flex: 0 0 18px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round
+  }
+
+  .side-foot {
+    margin-top: auto;
+    font-size: 12px;
+    color: var(--side-muted);
+    border-top: 1px solid #213a57;
+    padding-top: 12px;
+    padding-inline: 8px
+  }
+
+  .main {
+    min-width: 0;
+    display: flex;
+    flex-direction: column
+  }
+
+  .topnav {
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    gap: 4px;
+    padding: 0 22px;
+    overflow-x: auto
+  }
+
+  .topnav button {
+    background: transparent;
+    border: 0;
+    border-bottom: 3px solid transparent;
+    padding: 14px 12px 11px;
+    color: var(--muted);
+    white-space: nowrap;
+    font-weight: 500
+  }
+
+  .topnav button[aria-current="page"] {
+    color: var(--fg);
+    border-bottom-color: var(--accent);
+    font-weight: 600
+  }
+
+  .searchrow {
+    padding: 12px 22px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+    position: relative
+  }
+
+  .searchrow input {
+    width: 100%;
+    font-size: 15px;
+    padding: 11px 14px;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    min-width: 0
+  }
+
+  .searchrow .hint {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 6px
+  }
+
+  .results {
+    position: absolute;
+    left: 22px;
+    right: 22px;
+    top: calc(100% - 4px);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .14);
+    max-height: 62vh;
+    overflow: auto;
+    z-index: 8;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px
+  }
+
+  .results[hidden] {
+    display: none
+  }
+
+  .results h3 {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: .07em;
+    color: var(--muted);
+    margin: 0 0 6px
+  }
+
+  .res {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 8px 6px;
+    border-radius: 6px;
+    cursor: pointer
+  }
+
+  .res:hover,
+  .res:focus-visible {
+    background: var(--surface-2)
+  }
+
+  .content {
+    padding: 20px 22px 40px;
+    min-width: 0;
+    animation: fadein .18s ease-out
+  }
+
+  @keyframes fadein {
+    from {
+      opacity: 0;
+      transform: translateY(4px)
+    }
+
+    to {
+      opacity: 1;
+      transform: none
+    }
+  }
+
+  /* Page and cards */
+  .bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px
+  }
+
+  .pagehead {
+    margin-bottom: 14px
+  }
+
+  .sample {
+    font-size: 12px;
+    color: var(--muted);
+    border: 1px dashed var(--line);
+    border-radius: 6px;
+    padding: 6px 10px;
+    display: inline-block
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 18px;
+    min-width: 0
+  }
+
+  .panel {
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 14px
+  }
+
+  .grid {
+    display: grid;
+    gap: 14px
+  }
+
+  .g4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr))
+  }
+
+  .g3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr))
+  }
+
+  .g2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr))
+  }
+
+  .g21 {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr)
+  }
+
+  .kpi span {
+    font-size: 12px;
+    color: var(--muted)
+  }
+
+  .kpi b {
+    display: block;
+    font-size: 26px;
+    font-weight: 600;
+    font-family: var(--mono);
+    font-variant-numeric: tabular-nums;
+    margin-top: 4px
+  }
+
+  .kpi.warn b {
+    color: var(--warn)
+  }
+
+  .dept {
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    transition: border-color .15s
+  }
+
+  .dept:hover,
+  .dept:focus-visible {
+    border-color: var(--accent)
+  }
+
+  .dept b {
+    font-size: 15px
+  }
+
+  .list {
+    display: flex;
+    flex-direction: column
+  }
+
+  .item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 0;
+    border-bottom: 1px solid var(--line);
+    flex-wrap: wrap
+  }
+
+  .item:last-child {
+    border-bottom: 0
+  }
+
+  .item.click {
+    cursor: pointer
+  }
+
+  .item.click:hover b {
+    color: var(--accent)
+  }
+
+  .bars {
+    display: flex;
+    flex-direction: column;
+    gap: 12px
+  }
+
+  .bars .row {
+    display: grid;
+    grid-template-columns: minmax(120px, 180px) minmax(0, 1fr) 40px;
+    gap: 12px;
+    align-items: center
+  }
+
+  .track {
+    height: 10px;
+    background: var(--surface-2);
+    border-radius: 999px;
+    overflow: hidden;
+    border: 1px solid var(--line)
+  }
+
+  .track i {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+    background: var(--accent)
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--surface)
+  }
+
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    min-width: 640px
+  }
+
+  th,
+  td {
+    text-align: left;
+    padding: 11px 12px;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top
+  }
+
+  th {
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 500;
+    background: var(--surface-2)
+  }
+
+  tr:last-child td {
+    border-bottom: 0
+  }
+
+  tr.row {
+    cursor: pointer
+  }
+
+  tr.row:hover td {
+    background: var(--surface-2)
+  }
+
+  .empty {
+    text-align: center;
+    padding: 26px 12px;
+    color: var(--muted)
+  }
+
+  .chips {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center
+  }
+
+  .actions {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+    margin-top: 14px;
+    flex-wrap: wrap
+  }
+
+  .actions-row {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap
+  }
+
+  .crumbs {
+    font-size: 13px;
+    color: var(--muted);
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-bottom: 6px
+  }
+
+  .crumbs a {
+    color: var(--accent);
+    cursor: pointer;
+    text-decoration: none
+  }
+
+  .crumbs a:hover {
+    text-decoration: underline
+  }
+
+  .kv {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px 16px;
+    margin-top: 14px
+  }
+
+  .kv div {
+    min-width: 0
+  }
+
+  .kv dt {
+    font-size: 12px;
+    color: var(--muted)
+  }
+
+  .kv dd {
+    margin: 2px 0 0;
+    font-weight: 500;
+    overflow-wrap: anywhere
+  }
+
+  .confirm {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+    background: var(--warn-soft);
+    color: var(--warn);
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-top: 12px;
+    font-size: 13px
+  }
+
+  /* Matter stage strip */
+  .stages {
+    display: grid;
+    grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+    gap: 6px
+  }
+
+  .stage {
+    border-radius: 8px;
+    padding: 10px 8px;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.3;
+    border: 1px solid transparent;
+    min-width: 0
+  }
+
+  .stage small {
+    display: block;
+    font-weight: 400;
+    font-size: 11px;
+    margin-top: 3px
+  }
+
+  .stage.done {
+    background: var(--done-soft);
+    color: var(--done);
+    border-color: var(--done)
+  }
+
+  .stage.now {
+    background: var(--now-soft);
+    color: var(--now);
+    border-color: var(--now);
+    box-shadow: 0 0 0 2px var(--now-soft)
+  }
+
+  .stage.todo {
+    background: var(--todo-soft);
+    color: var(--todo);
+    border-color: var(--todo)
+  }
+
+  .legend {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    font-size: 12px;
+    color: var(--muted)
+  }
+
+  .legend i {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    margin-right: 6px;
+    vertical-align: middle
+  }
+
+  .mlayout {
+    display: grid;
+    grid-template-columns: 200px minmax(0, 1fr);
+    gap: 16px;
+    align-items: start
+  }
+
+  .vtabs {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 8px;
+    position: sticky;
+    top: 12px
+  }
+
+  .vtabs button {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    background: transparent;
+    border: 0;
+    text-align: left;
+    padding: 10px 12px;
+    border-radius: 8px;
+    color: var(--fg)
+  }
+
+  .vtabs button:hover {
+    background: var(--surface-2)
+  }
+
+  .vtabs button[aria-selected="true"] {
+    background: var(--accent-soft);
+    font-weight: 600
+  }
+
+  .vtabs .n {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--muted)
+  }
+
+  /* Forms */
+  .form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 16px
+  }
+
+  .form .full {
+    grid-column: 1/-1
+  }
+
+  .section-title {
+    grid-column: 1/-1;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: .07em;
+    color: var(--muted);
+    margin-top: 6px;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 6px
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0
+  }
+
+  .field label {
+    font-size: 13px;
+    font-weight: 500
+  }
+
+  .field input,
+  .field select,
+  .field textarea {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 9px 10px;
+    width: 100%;
+    min-width: 0;
+    transition: border-color .15s
+  }
+
+  .field input:focus,
+  .field select:focus,
+  .field textarea:focus {
+    border-color: var(--accent)
+  }
+
+  .field .hint {
+    font-size: 12px;
+    color: var(--muted)
+  }
+
+  .field .err {
+    font-size: 12px;
+    color: var(--crit);
+    display: none
+  }
+
+  .field.bad .err {
+    display: block
+  }
+
+  .field.bad input,
+  .field.bad select,
+  .field.bad textarea {
+    border-color: var(--crit)
+  }
+
+  .readonly {
+    font-size: 12px;
+    color: var(--muted);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 6px 10px;
+    display: inline-block
+  }
+
+  /* Login */
+  .login {
+    min-height: 100%;
+    display: grid;
+    place-items: center;
+    padding: 24px 16px;
+    background: var(--bg)
+  }
+
+  .login-card {
+    width: min(420px, 100%);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 26px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px
+  }
+
+  .seg {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    overflow: hidden
+  }
+
+  .seg button {
+    background: transparent;
+    border: 0;
+    padding: 9px 6px;
+    color: var(--muted);
+    font-weight: 500
+  }
+
+  .seg button[aria-pressed="true"] {
+    background: var(--accent);
+    color: var(--accent-fg)
+  }
+
+  .seg button:disabled {
+    cursor: not-allowed;
+    opacity: .6
+  }
+
+  .msg {
+    font-size: 13px;
+    color: var(--crit);
+    min-height: 18px
+  }
+
+  .hint {
+    font-size: 12px;
+    color: var(--muted)
+  }
+
+  .otp {
+    letter-spacing: .4em;
+    font-family: var(--mono);
+    font-size: 18px;
+    text-align: center
+  }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+    background: var(--fg);
+    color: var(--bg);
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-weight: 500;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, .2);
+    z-index: 9;
+    max-width: calc(100% - 32px);
+    text-align: center;
+    animation: fadein .2s ease-out
+  }
+
+  .toast[hidden] {
+    display: none
+  }
+
+  @media (max-width:920px) {
+    .app {
+      grid-template-columns: minmax(0, 1fr)
+    }
+
+    .side {
+      position: static;
+      height: auto;
+      overflow: visible;
+      padding: 12px 14px;
+      gap: 10px
+    }
+
+    .side-foot,
+    .brand span {
+      display: none
+    }
+
+    .nav {
+      flex-direction: row;
+      overflow-x: auto;
+      gap: 4px
+    }
+
+    .nav button {
+      flex: 0 0 auto;
+      white-space: nowrap
+    }
+
+    .g4,
+    .g3,
+    .g2,
+    .g21,
+    .form,
+    .mlayout {
+      grid-template-columns: minmax(0, 1fr)
+    }
+
+    .g4 {
+      grid-template-columns: repeat(2, minmax(0, 1fr))
+    }
+
+    .kv {
+      grid-template-columns: repeat(2, minmax(0, 1fr))
+    }
+
+    .stages {
+      grid-template-columns: repeat(2, minmax(0, 1fr))
+    }
+
+    .vtabs {
+      position: static;
+      flex-direction: row;
+      overflow-x: auto
+    }
+
+    .vtabs button {
+      flex: 0 0 auto;
+      white-space: nowrap
+    }
+
+    .vtabs .n {
+      display: none
+    }
+
+    .topnav,
+    .searchrow,
+    .content {
+      padding-left: 14px;
+      padding-right: 14px
+    }
+
+    .results {
+      left: 14px;
+      right: 14px
+    }
+
+    .bars .row {
+      grid-template-columns: 100px minmax(0, 1fr) 34px
+    }
+  }
+
+  @media (prefers-reduced-motion:reduce) {
+    * {
+      transition: none !important;
+      animation: none !important
+    }
+  }
+</style>
+
+<div id="root"></div>
+<div class="toast" id="toast" hidden role="status" aria-live="polite"></div>
+
+<script>
+  // ---------- Sample data (fictional). Prototype "today" is fixed at 10 Oct 2026, 21:30. ----------
+  const TODAY = "2026-10-10";
+  const NOW = "2026-10-10 21:30";
+  const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  const USER = {name: "Anjali Rao", role: "Legal admin"};
+  const DOC_TYPES = ["Sanction", "Notice", "Financial", "Valuation", "Order", "Correspondence", "Other"];
+  const DOC_STATUS = ["Original", "Draft", "Signed", "Final"];
+  const CHANNELS = ["Email", "SMS", "WhatsApp", "Letter"];
+  const CATS = ["Internal", "External", "Auditor", "Witness"];
+
+  const DEPTS = [
+    {key: "sarfaesi", name: "Sarfaesi Matters", prefix: "SRF", stages: ["NPA classified", "s.13(2) demand notice", "60-day period", "s.13(4) possession", "s.14 DM/CMM", "Auction / sale"]},
+    {key: "ni", name: "NI Matter", prefix: "CHQ", stages: ["Cheque returned", "Demand notice sent", "Payment window", "Complaint filed", "Summons served", "Trial", "Judgment"]},
+    {key: "civil", name: "Civil Recovery", prefix: "CIV", stages: ["Pre-suit notice", "Plaint filed", "Summons served", "Written statement", "Evidence", "Judgment", "Execution"]},
+    {key: "default", name: "Default List", prefix: "DFT", stages: ["Account marked default", "Reminder issued", "Recall notice", "Legal action decided", "Filed"]},
+    {key: "oadrt", name: "OA-DRT", prefix: "OAD", stages: ["Application filed", "Registered", "Summons served", "Reply filed", "Hearing", "Order passed"]},
+    {key: "prelit", name: "Pre-litigation Suits", prefix: "PLS", stages: ["Legal notice sent", "Reply awaited", "Negotiation", "Decision to file"]},
+    {key: "mediation", name: "Mediation Matters", prefix: "MED", stages: ["Referral", "First session", "Negotiation", "Settlement signed", "Closed"]},
+    {key: "gold", name: "Gold Loan", prefix: "GLD", stages: ["Default", "Notice sent", "Auction scheduled", "Auction done", "Surplus returned"]},
+    {key: "persons", name: "Persons", prefix: null, stages: []}
+  ];
+  const FIELDS = {
+    sarfaesi: [["npadate", "NPA classification date", "date"], ["noticedate", "s.13(2) notice date", "date"], ["security", "Security description", "text"]],
+    ni: [["chqno", "Cheque number", "text"], ["chqamt", "Cheque amount (₹)", "num"], ["retreason", "Return reason", "text"], ["presdate", "Presentation date", "date"]],
+    civil: [["claim", "Claim amount (₹)", "num"], ["cause", "Cause of action date", "date"]],
+    default: [["defdate", "Default date", "date"], ["dpd", "Days past due", "num"]],
+    oadrt: [["oano", "OA number", "text"], ["bench", "DRT bench", "text"], ["claim", "Claim amount (₹)", "num"]],
+    prelit: [["noticedate", "Legal notice date", "date"], ["demand", "Demand amount (₹)", "num"]],
+    mediation: [["mediator", "Mediator name", "text"], ["sessiondate", "First session date", "date"]],
+    gold: [["packets", "Number of packets", "num"], ["grossg", "Total gross weight (g)", "num"]],
+    persons: [["indname", "Individual borrower name", "text"], ["city", "City of residence", "text"]]
+  };
+
+  let PEOPLE = [
+    {name: "Anjali Rao", desig: "Legal Officer", org: "Legal Department", email: "anjali.rao@examplebank.in", phone: "+91 90000 00001", cat: "Internal"},
+    {name: "Rohit Nair", desig: "Legal Officer", org: "Legal Department", email: "rohit.nair@examplebank.in", phone: "+91 90000 00002", cat: "Internal"},
+    {name: "Vikram Sethi", desig: "Recovery Officer", org: "Karol Bagh Branch", email: "vikram.sethi@examplebank.in", phone: "+91 90000 00003", cat: "Internal"},
+    {name: "Sneha Patil", desig: "Recovery Officer", org: "Pune FC Road Branch", email: "sneha.patil@examplebank.in", phone: "+91 90000 00004", cat: "Internal"},
+    {name: "Imran Shaikh", desig: "Recovery Officer", org: "Vashi Branch", email: "imran.shaikh@examplebank.in", phone: "+91 90000 00005", cat: "Internal"},
+    {name: "Deepak Varma", desig: "Branch Manager", org: "Kochi Broadway Branch", email: "deepak.varma@examplebank.in", phone: "+91 90000 00006", cat: "Internal"},
+    {name: "Priya Nambiar", desig: "Internal Auditor", org: "Internal Audit", email: "priya.nambiar@examplebank.in", phone: "+91 90000 00011", cat: "Auditor"},
+    {name: "Gopal Krishnan", desig: "External Auditor", org: "Krishnan & Co.", email: "gopal@krishnanco.example", phone: "+91 90000 00012", cat: "Auditor"},
+    {name: "Suresh Iyer", desig: "Panel Advocate", org: "Iyer & Associates", email: "suresh.iyer@iyerlaw.example", phone: "+91 90000 00007", cat: "External"},
+    {name: "Farah Khan", desig: "Panel Advocate", org: "Khan Chambers", email: "farah.khan@khanchambers.example", phone: "+91 90000 00008", cat: "External"},
+    {name: "Meera Joseph", desig: "Empanelled Valuer", org: "Joseph Valuers", email: "meera.joseph@valuers.example", phone: "+91 90000 00013", cat: "External"},
+    {name: "Rakesh Sunrise", desig: "Guarantor", org: "External", email: "rakesh.sunrise@example.com", phone: "+91 90000 00009", cat: "External"},
+    {name: "Asha Menon", desig: "Borrower", org: "External", email: "asha.menon@example.com", phone: "+91 90000 00010", cat: "External"},
+    {name: "Ravi Teja", desig: "Witness", org: "External", email: "", phone: "+91 90000 00014", cat: "Witness"}
+  ];
+
+  const DEFAULT_PARTY = {cat: "External", role: "Party"};
+  let matters = [
+    {
+      id: "SRF-2026-0412", dept: "sarfaesi", borrower: "Sunrise Textiles Pvt Ltd", account: "0018 4421 7703", branch: "Karol Bagh", amount: 48250000, stageIndex: 2,
+      stageDates: {0: "2026-08-20", 1: "2026-08-22"}, legal: "Anjali Rao", advocate: "Suresh Iyer", recovery: "Vikram Sethi", deadline: "2026-10-21",
+      forum: "DRT-I, Delhi", caseNo: "OA/2026/0412", nextAction: "Confirm service of s.13(2) notice and upload proof", individual: false,
+      parties: [{name: "Sunrise Textiles Pvt Ltd", cat: "External", role: "Borrower"}, {name: "Rakesh Sunrise", cat: "External", role: "Guarantor"}, {name: "Vikram Sethi", cat: "Internal", role: "Recovery officer"}, {name: "Anjali Rao", cat: "Internal", role: "Legal owner"}, {name: "Suresh Iyer", cat: "External", role: "Panel advocate"}, {name: "Priya Nambiar", cat: "Auditor", role: "Internal auditor"}, {name: "Ravi Teja", cat: "Witness", role: "Witness to affixation"}],
+      docs: [{name: "Loan agreement", type: "Sanction", date: "2023-04-11", by: "Vikram Sethi", ver: "v1", status: "Original"}, {name: "Demand notice (signed copy)", type: "Notice", date: "2026-08-22", by: "Vikram Sethi", ver: "v2", status: "Signed"}, {name: "Account statement, Sep 2026", type: "Financial", date: "2026-10-01", by: "Vikram Sethi", ver: "v1", status: "Final"}],
+      notices: [{date: "2026-08-22", type: "s.13(2) demand notice", mode: "RPAD + affixation", ref: "EE123456789IN", served: "2026-08-29", status: "Served"}, {date: "2026-09-10", type: "Reminder to borrower", mode: "Email", ref: "—", served: "2026-09-10", status: "Delivered"}],
+      reminders: [{date: "2026-10-09", to: "Suresh Iyer", channel: "Email", subject: "Confirm service of s.13(2) notice", status: "Sent"}, {date: "2026-10-14", to: "Suresh Iyer", channel: "Email", subject: "Second chaser: service proof", status: "Scheduled"}, {date: "2026-10-21", to: "Branch", channel: "Email", subject: "60-day period ends", status: "Scheduled"}],
+      orders: [{date: "2026-09-02", forum: "DRT-I, Delhi", type: "Interim", next: "2026-10-28", summary: "Status quo on possession pending s.17 hearing"}],
+      comms: [{date: "2026-10-08", dir: "Sent", party: "Suresh Iyer", channel: "Email", subject: "Service proof for s.13(2) notice", summary: "Asked for affixation photos and postal acknowledgement."}, {date: "2026-10-07", dir: "Received", party: "Suresh Iyer", channel: "Email", subject: "Affixation photos uploaded", summary: "Photos attached. Postal acknowledgement still awaited."}],
+      diary: [["2026-10-21", "60-day period ends", "Deadline"], ["2026-10-28", "DRT-I hearing on s.17 application", "Hearing"]]
+    },
+    {
+      id: "SRF-2026-0388", dept: "sarfaesi", borrower: "Harbour Foods LLP", account: "0021 7760 1182", branch: "Vashi", amount: 17600000, stageIndex: 5,
+      stageDates: {0: "2026-05-20", 1: "2026-06-05", 2: "2026-07-06", 3: "2026-07-20", 4: "2026-08-10"}, legal: "Anjali Rao", advocate: "Farah Khan", recovery: "Imran Shaikh", deadline: "2026-10-11",
+      forum: "DRT-II, Mumbai", caseNo: "OA/2026/0388", nextAction: "Confirm no redemption payment received before sale", individual: false,
+      parties: [{name: "Harbour Foods LLP", cat: "External", role: "Borrower"}, {name: "Imran Shaikh", cat: "Internal", role: "Recovery officer"}, {name: "Farah Khan", cat: "External", role: "Panel advocate"}, {name: "Meera Joseph", cat: "External", role: "Valuer"}, {name: "Anjali Rao", cat: "Internal", role: "Legal owner"}],
+      docs: [{name: "Valuation report, Aug 2026", type: "Valuation", date: "2026-08-18", by: "Meera Joseph", ver: "v1", status: "Final"}, {name: "Auction notice (published)", type: "Notice", date: "2026-09-30", by: "Farah Khan", ver: "v1", status: "Final"}],
+      notices: [{date: "2026-06-05", type: "s.13(2) demand notice", mode: "RPAD", ref: "EE987654321IN", served: "2026-06-12", status: "Served"}, {date: "2026-09-30", type: "Auction notice", mode: "Newspaper publication", ref: "Two dailies", served: "2026-09-30", status: "Published"}],
+      reminders: [{date: "2026-10-10", to: "Farah Khan", channel: "Email", subject: "Confirm no redemption payment received", status: "Sent"}, {date: "2026-10-11", to: "Branch", channel: "SMS", subject: "Last day for redemption before sale", status: "Scheduled"}],
+      orders: [],
+      comms: [{date: "2026-10-09", dir: "Received", party: "Farah Khan", channel: "Email", subject: "Auction date confirmed", summary: "Auction fixed for 20 October. Venue confirmed."}],
+      diary: [["2026-10-11", "Last day for redemption payment before sale", "Deadline"]]
+    },
+    {
+      id: "CHQ-2026-1187", dept: "ni", borrower: "Meridian Traders", account: "0040 1135 9002", branch: "Pune FC Road", amount: 1250000, stageIndex: 1,
+      stageDates: {0: "2026-09-22"}, legal: "Rohit Nair", advocate: "Suresh Iyer", recovery: "Sneha Patil", deadline: "2026-10-12",
+      forum: "Metropolitan Magistrate, Pune", caseNo: "", nextAction: "Generate and dispatch demand notice", individual: false,
+      parties: [{name: "Meridian Traders", cat: "External", role: "Borrower"}, {name: "Sneha Patil", cat: "Internal", role: "Recovery officer"}, {name: "Rohit Nair", cat: "Internal", role: "Legal owner"}, {name: "Suresh Iyer", cat: "External", role: "Panel advocate"}],
+      docs: [{name: "Cheque copy", type: "Other", date: "2026-09-22", by: "Sneha Patil", ver: "v1", status: "Original"}, {name: "Return memo", type: "Other", date: "2026-09-24", by: "Sneha Patil", ver: "v1", status: "Original"}],
+      notices: [],
+      reminders: [{date: "2026-10-10", to: "Sneha Patil", channel: "Email", subject: "Upload signed demand notice", status: "Sent"}, {date: "2026-10-12", to: "Branch", channel: "Email", subject: "Generate demand notice (time-limited)", status: "Scheduled"}],
+      orders: [],
+      comms: [{date: "2026-09-25", dir: "Sent", party: "Meridian Traders", channel: "Email", subject: "Return memo and cheque details", summary: "Shared return memo with the customer."}],
+      diary: [["2026-10-12", "Generate demand notice", "Deadline"]]
+    },
+    {
+      id: "GLD-2026-0203", dept: "gold", borrower: "Asha Menon", account: "0067 2290 4481", branch: "Kochi Broadway", amount: 850000, stageIndex: 2,
+      stageDates: {0: "2026-07-01", 1: "2026-07-30"}, legal: "Rohit Nair", advocate: "Farah Khan", recovery: "Deepak Varma", deadline: "2026-10-16",
+      forum: "", caseNo: "", nextAction: "Confirm auction results per packet", individual: true,
+      packets: [{no: "GP-88412", weight: "18.4 g", purity: "22K", value: 412000, status: "Auction scheduled"}, {no: "GP-88413", weight: "11.9 g", purity: "22K", value: 266000, status: "Auction scheduled"}, {no: "GP-88420", weight: "6.2 g", purity: "18K", value: 112000, status: "Released to borrower"}],
+      parties: [{name: "Asha Menon", cat: "External", role: "Borrower"}, {name: "Deepak Varma", cat: "Internal", role: "Branch manager"}, {name: "Farah Khan", cat: "External", role: "Panel advocate"}, {name: "Anjali Rao", cat: "Internal", role: "Legal owner"}],
+      docs: [{name: "Pledge receipt", type: "Other", date: "2024-02-14", by: "Deepak Varma", ver: "v1", status: "Original"}],
+      notices: [{date: "2026-07-30", type: "Default notice", mode: "Registered post", ref: "RP8812345IN", served: "2026-08-03", status: "Served"}],
+      reminders: [{date: "2026-10-10", to: "Deepak Varma", channel: "Email", subject: "Register bidders for 16 Oct auction", status: "Sent"}],
+      orders: [],
+      comms: [{date: "2026-10-02", dir: "Sent", party: "Asha Menon", channel: "SMS", subject: "Auction date 16 Oct", summary: "Informed the borrower of the auction date and venue."}],
+      diary: [["2026-10-16", "Gold packet auction", "Auction"]]
+    },
+    {
+      id: "NCLT-2026-0031", dept: "civil", stages: ["Petition filed", "Admitted", "Claims verification", "CoC meeting", "Resolution plan", "NCLT approval"],
+      borrower: "Bluepeak Logistics Ltd", account: "0012 9908 3350", branch: "Corporate Credit, Mumbai", amount: 312400000, stageIndex: 2,
+      stageDates: {0: "2026-06-10", 1: "2026-08-04"}, legal: "Anjali Rao", advocate: "Suresh Iyer", recovery: "Corporate desk", deadline: "2026-10-20",
+      forum: "NCLT Mumbai Bench", caseNo: "CP(IB)/2026/031", nextAction: "Verify claims before CoC meeting", individual: false,
+      parties: [{name: "Bluepeak Logistics Ltd", cat: "External", role: "Corporate debtor"}, {name: "Suresh Iyer", cat: "External", role: "Panel advocate"}, {name: "Gopal Krishnan", cat: "Auditor", role: "External auditor"}, {name: "Anjali Rao", cat: "Internal", role: "Legal owner"}],
+      docs: [{name: "Admission order", type: "Order", date: "2026-08-04", by: "Anjali Rao", ver: "v1", status: "Final"}],
+      notices: [],
+      reminders: [{date: "2026-10-12", to: "Suresh Iyer", channel: "Email", subject: "Claims verification status", status: "Scheduled"}],
+      orders: [{date: "2026-08-04", forum: "NCLT Mumbai Bench", type: "Admission", next: "2026-10-19", summary: "Petition admitted. Moratorium declared. Interim resolution professional appointed."}],
+      comms: [{date: "2026-10-06", dir: "Received", party: "Suresh Iyer", channel: "Email", subject: "Claims received from creditors", summary: "Eleven claims received. Verification under way."}],
+      diary: [["2026-10-19", "Status hearing, NCLT Mumbai Bench", "Hearing"], ["2026-10-20", "Claims verification deadline", "Deadline"]]
+    },
+    {
+      id: "DFT-2026-0077", dept: "default", borrower: "Vinod Pillai", account: "0055 6201 8830", branch: "Kochi Broadway", amount: 640000, stageIndex: 1,
+      stageDates: {0: "2026-08-15"}, legal: "Rohit Nair", advocate: "Farah Khan", recovery: "Deepak Varma", deadline: "2026-10-15",
+      forum: "", caseNo: "", nextAction: "Decide on recall notice if no payment", individual: true,
+      parties: [{name: "Vinod Pillai", cat: "External", role: "Borrower"}, {name: "Deepak Varma", cat: "Internal", role: "Branch manager"}, {name: "Rohit Nair", cat: "Internal", role: "Legal owner"}],
+      docs: [{name: "Default letter", type: "Notice", date: "2026-09-01", by: "Deepak Varma", ver: "v1", status: "Final"}],
+      notices: [{date: "2026-09-01", type: "Default reminder", mode: "Email and post", ref: "—", served: "2026-09-02", status: "Delivered"}],
+      reminders: [{date: "2026-10-15", to: "Branch", channel: "Email", subject: "Recall notice decision", status: "Scheduled"}],
+      orders: [],
+      comms: [{date: "2026-09-02", dir: "Received", party: "Vinod Pillai", channel: "Email", subject: "Requested payment plan", summary: "Customer asked for six monthly instalments."}],
+      diary: [["2026-10-15", "Recall notice decision", "Deadline"]]
+    },
+    {
+      id: "OAD-2026-0015", dept: "oadrt", borrower: "Pradeep Logistics Pvt Ltd", account: "0033 8817 2294", branch: "Chennai Anna Salai", amount: 95000000, stageIndex: 4,
+      stageDates: {0: "2026-03-11", 1: "2026-03-20", 2: "2026-04-02", 3: "2026-06-14"}, legal: "Rohit Nair", advocate: "Suresh Iyer", recovery: "Chennai Anna Salai", deadline: "2026-10-13",
+      forum: "DRT-II, Chennai", caseNo: "OA/2026/0015", nextAction: "Prepare for hearing and file reply", individual: false,
+      parties: [{name: "Pradeep Logistics Pvt Ltd", cat: "External", role: "Respondent"}, {name: "Suresh Iyer", cat: "External", role: "Panel advocate"}, {name: "Rohit Nair", cat: "Internal", role: "Legal owner"}, {name: "Ravi Teja", cat: "Witness", role: "Witness"}],
+      docs: [{name: "Original application", type: "Other", date: "2026-03-11", by: "Rohit Nair", ver: "v1", status: "Final"}],
+      notices: [],
+      reminders: [{date: "2026-10-10", to: "Suresh Iyer", channel: "Email", subject: "Hearing on 13 Oct, confirm attendance", status: "Sent"}],
+      orders: [{date: "2026-09-18", forum: "DRT-II, Chennai", type: "Summons", next: "2026-10-13", summary: "Respondent directed to file reply before next date"}],
+      comms: [{date: "2026-10-09", dir: "Sent", party: "Suresh Iyer", channel: "Email", subject: "Hearing brief for 13 Oct", summary: "Shared brief and documents index."}],
+      diary: [["2026-10-13", "Hearing, DRT-II Chennai", "Hearing"]]
+    },
+    {
+      id: "PLS-2026-0009", dept: "prelit", borrower: "Kaveri Hotels LLP", account: "0019 4450 6612", branch: "Mysuru", amount: 7800000, stageIndex: 1,
+      stageDates: {0: "2026-09-20"}, legal: "Anjali Rao", advocate: "Farah Khan", recovery: "Mysuru branch", deadline: "2026-10-17",
+      forum: "", caseNo: "", nextAction: "Follow up on reply to legal notice", individual: false,
+      parties: [{name: "Kaveri Hotels LLP", cat: "External", role: "Borrower"}, {name: "Farah Khan", cat: "External", role: "Panel advocate"}, {name: "Anjali Rao", cat: "Internal", role: "Legal owner"}],
+      docs: [{name: "Legal notice", type: "Notice", date: "2026-09-20", by: "Farah Khan", ver: "v1", status: "Final"}],
+      notices: [{date: "2026-09-20", type: "Legal notice", mode: "Courier and email", ref: "CR44556677", served: "2026-09-22", status: "Delivered"}],
+      reminders: [{date: "2026-10-17", to: "Farah Khan", channel: "Email", subject: "Chase reply to legal notice", status: "Scheduled"}],
+      orders: [],
+      comms: [{date: "2026-10-03", dir: "Received", party: "Farah Khan", channel: "Email", subject: "Borrower requests 15 days", summary: "Borrower asked for fifteen more days to reply."}],
+      diary: [["2026-10-17", "Reply deadline to legal notice", "Deadline"]]
+    },
+    {
+      id: "MED-2026-0004", dept: "mediation", borrower: "Orchid Estates Ltd", account: "0041 9902 1187", branch: "Bengaluru Residency Road", amount: 23400000, stageIndex: 2,
+      stageDates: {0: "2026-08-20", 1: "2026-08-29"}, legal: "Rohit Nair", advocate: "Farah Khan", recovery: "Bengaluru Residency Road", deadline: "2026-10-18",
+      forum: "Mediation Centre, Bengaluru", caseNo: "", nextAction: "Second session, agree settlement terms", individual: false,
+      parties: [{name: "Orchid Estates Ltd", cat: "External", role: "Borrower"}, {name: "Farah Khan", cat: "External", role: "Panel advocate"}, {name: "Rohit Nair", cat: "Internal", role: "Legal owner"}, {name: "Meera Joseph", cat: "External", role: "Valuer"}],
+      docs: [{name: "Mediation referral order", type: "Order", date: "2026-08-29", by: "Rohit Nair", ver: "v1", status: "Final"}],
+      notices: [],
+      reminders: [{date: "2026-10-18", to: "Farah Khan", channel: "Email", subject: "Second session scheduled", status: "Scheduled"}],
+      orders: [{date: "2026-08-29", forum: "Mediation Centre, Bengaluru", type: "Referral", next: "2026-10-18", summary: "Referred to mediation. First session held."}],
+      comms: [{date: "2026-09-14", dir: "Sent", party: "Farah Khan", channel: "Email", subject: "Proposed settlement schedule", summary: "Shared instalment schedule proposal."}],
+      diary: [["2026-10-18", "Second mediation session", "Mediation"]]
+    }
+  ];
+
+  const INTEG = [
+    {key: "cbs", name: "Core banking (CBS)", purpose: "Loan account, outstanding and branch pulled into each matter", status: "Connected", env: "UAT", last: "2026-10-10 06:00", owner: "Bank IT", note: "Daily refresh at 06:00. Read-only."},
+    {key: "dms", name: "Document management system", purpose: "Stores and retrieves the Matter documents tab", status: "Connected", env: "Production", last: "2026-10-10 12:15", owner: "Bank IT", note: "Files stay in the bank's DMS. The CMS keeps only the index."},
+    {key: "email", name: "Email (Outlook)", purpose: "Sends chasers and notices. Logs received mail to the matter's Communication tab", status: "Connected", env: "Production", last: "2026-10-10 13:40", owner: "Bank IT", note: "Mail is logged to the matter by the sender's matter reference."},
+    {key: "ecourts", name: "Court case status feed", purpose: "Hearing dates and orders from district and high court portals", status: "Pending approval", env: "", last: "", owner: "Legal", note: "Waiting for bank IT security review."},
+    {key: "drt", name: "DRT and NCLT e-filing", purpose: "Filing receipts and case numbers returned to the matter", status: "Not configured", env: "", last: "", owner: "", note: "Needs the bank's registered filing credentials."},
+    {key: "sms", name: "SMS gateway (DLT registered)", purpose: "Short reminders to borrowers and advocates from templates", status: "Pending approval", env: "", last: "", owner: "Bank IT", note: "Each SMS template must be registered on DLT before use."},
+    {key: "wa", name: "WhatsApp Business", purpose: "Chasers to advocates and branch staff", status: "Not configured", env: "", last: "", owner: "", note: "Needs an approved business account and message templates."},
+    {key: "rpad", name: "India Post tracking (RPAD and speed post)", purpose: "Dispatch numbers and delivery status for each notice", status: "Not configured", env: "", last: "", owner: "", note: "Delivery proof attaches to the notice record."},
+    {key: "esign", name: "e-Sign provider", purpose: "Signed approvals and signed notice copies", status: "Not configured", env: "", last: "", owner: "", note: "Provider must be empanelled for bank use."},
+    {key: "press", name: "Newspaper publication vendor", purpose: "Auction notice publication and tear sheets", status: "Not configured", env: "", last: "", owner: "", note: "Publication proof attaches to the auction record."},
+    {key: "valuer", name: "Valuer portal", purpose: "Valuation reports uploaded directly by empanelled valuers", status: "Not configured", env: "", last: "", owner: "", note: "Valuer access is granted per valuer."}
+  ];
+  let INTEG_LOG = [
+    ["2026-10-10 13:40", "Email (Outlook)", "Mailbox sync for matters", "4 emails logged"],
+    ["2026-10-10 12:15", "Document management system", "Document index sync", "Completed"],
+    ["2026-10-10 06:00", "Core banking (CBS)", "Daily account refresh", "12 accounts updated"],
+    ["2026-10-09 18:02", "Court case status feed", "Connection requested", "Waiting for bank IT security review"],
+    ["2026-10-09 11:20", "SMS gateway (DLT registered)", "Template registration submitted", "Waiting for DLT approval"]
+  ];
+
+  const personOf = n => PEOPLE.find(p => p.name === n) || {name: n, desig: "", org: "", email: "", phone: "", cat: ""};
+  const deptOf = key => DEPTS.find(d => d.key === key);
+  const stagesOf = m => m.stages || deptOf(m.dept).stages;
+  const stageName = m => stagesOf(m)[m.stageIndex] || "–";
+  const matterOf = id => matters.find(m => m.id === id);
+  const mattersIn = key => key === "persons" ? matters.filter(m => m.individual) : matters.filter(m => m.dept === key);
+  const LEFT = [["dashboard", "Dashboard"], ["matters", "Matters"], ["reminders", "Reminders"], ["documents", "Documents"], ["advocates", "Advocates"], ["reports", "Reports"], ["integrations", "Integrations"]];
+  const TOP = [["home", "Home"], ["dept", "Department"], ["daymatters", "Matters"], ["people", "People"], ["setup", "New File Set"]];
+
+  // ---------- state ----------
+  let state = {
+    screen: "login", step: "creds", userId: "", err: "", area: "top", top: "home", left: "dashboard", dept: null,
+    matterId: null, backTo: "", mtab: "parties", day: TODAY, q: "", listQ: "", panel: null, confirmStage: false, cfg: null, cfgMsg: "",
+    mpcat: "All", mdtype: "All", mcdir: "All", mrstat: "All", pgDtype: "All", pgRstat: "All", pgCat: "All", setupDept: "sarfaesi"
+  };
+
+  // ---------- helpers ----------
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+  const inr = n => "₹" + Number(n).toLocaleString("en-IN");
+  const crore = n => n >= 10000000 ? "₹" + (n / 10000000).toFixed(2) + " Cr" : "₹" + (n / 100000).toFixed(1) + " L";
+  const fmt = iso => {if (!iso) return "–"; const [y, m, d] = iso.split("-"); return Number(d) + " " + MONTHS[Number(m) - 1] + " " + y;};
+  const days = iso => Math.round((Date.parse(iso + "T00:00:00Z") - Date.parse(TODAY + "T00:00:00Z")) / 86400000);
+  const addDays = (iso, n) => new Date(Date.parse(iso + "T00:00:00Z") + n * 86400000).toISOString().slice(0, 10);
+  const longDate = iso => {const d = new Date(Date.parse(iso + "T00:00:00Z")); return WEEKDAYS[d.getUTCDay()] + " " + fmt(iso);};
+  function dayPill(iso) {const d = days(iso); if (d < 0) return `<span class="pill p-crit">Overdue</span>`; if (d === 0) return `<span class="pill p-warn">Today</span>`; if (d === 1) return `<span class="pill p-warn">Tomorrow</span>`; if (d <= 3) return `<span class="pill p-crit">In ${d} days</span>`; if (d <= 10) return `<span class="pill p-warn">In ${d} days</span>`; return `<span class="pill p-ok">In ${d} days</span>`;}
+  function statusPill(s) {const c = s === "Connected" ? "p-ok" : s === "Pending approval" ? "p-warn" : ""; return `<span class="pill ${c}">${esc(s)}</span>`;}
+  const copyBtn = v => v ? `<button class="btn ghost small" data-action="copy" data-value="${esc(v)}" aria-label="Copy ${esc(v)}">Copy</button>` : "";
+  const chip = (label, key, val, cur) => `<button class="chip" aria-pressed="${cur === val}" data-action="setf" data-k="${key}" data-v="${esc(val)}">${esc(label)}</button>`;
+  const emptyRow = (cols, text) => `<tr><td colspan="${cols}" class="empty">${esc(text)}</td></tr>`;
+  const panelIs = kind => state.panel && state.panel.kind === kind;
+  function toast(msg) {const t = document.getElementById("toast"); t.textContent = msg; t.hidden = false; clearTimeout(toast._t); toast._t = setTimeout(() => t.hidden = true, 2800);}
+  function pageShell(title, sub, body) {return `<div class="bar pagehead"><div><h1>${esc(title)}</h1><div class="muted" style="font-size:13px;margin-top:2px">${esc(sub)}</div></div></div>${body}`;}
+  function searchBox(ph) {return `<div class="field" style="margin-bottom:12px"><input type="search" data-listq placeholder="${esc(ph)}" aria-label="${esc(ph)}" value="${esc(state.listQ)}" autocomplete="off"></div>`;}
+
+  // Navigation and persistence (remembers the last area for a returning user, per browser only).
+  const NAV_KEY = "lcd-nav";
+  function saveNav() {try {sessionStorage.setItem(NAV_KEY, JSON.stringify({area: state.area, top: state.top, left: state.left, dept: state.dept}));} catch (e) { } }
+  function restoreNav() {try {const s = JSON.parse(sessionStorage.getItem(NAV_KEY) || "null"); if (s) Object.assign(state, s);} catch (e) { } }
+  function go(p) {Object.assign(state, {q: "", listQ: "", panel: null, confirmStage: false, cfg: null, matterId: null}, p); saveNav(); render(); window.scrollTo(0, 0);}
+  function set(p) {Object.assign(state, p); render();}
+
+  // ---------- validation (inline, on leaving a field and on submit) ----------
+  function fieldBad(inp) {
+    const v = inp.type === "file" ? inp.files.length : String(inp.value ?? "").trim();
+    if (inp.hasAttribute("data-req") && !v) return true;
+    if (inp.type === "email" && String(inp.value).trim() && !/^\S+@\S+\.\S+$/.test(inp.value.trim())) return true;
+    if (inp.hasAttribute("data-num") && String(inp.value).trim() && !(Number(String(inp.value).replace(/[,₹\s]/g, "")) > 0)) return true;
+    if (inp.hasAttribute("data-https") && String(inp.value).trim() && !/^https:\/\//.test(inp.value.trim())) return true;
+    return false;
+  }
+  function validateForm(f) {
+    let ok = true;
+    f.querySelectorAll("[data-f]").forEach(w => {const inp = w.querySelector("input,select,textarea"); if (!inp) return; const bad = fieldBad(inp); w.classList.toggle("bad", bad); if (bad) ok = false;});
+    if (!ok) toast("Fix the highlighted fields to continue");
+    return ok;
+  }
+
+  // ---------- login (unchanged from the approved version) ----------
+  function loginView() {
+    const creds = `
+    <div class="field"><label for="uid">User ID</label><input id="uid" autocomplete="username" value="${esc(state.userId)}" placeholder="Your bank user ID"></div>
+    <div class="field"><label for="pwd">Password</label><input id="pwd" type="password" autocomplete="current-password" placeholder="••••••••"></div>
+    <button class="btn" type="submit">Continue</button>
+    <div class="hint">Next, a one-time code is sent to your registered mobile number.</div>`;
+    const otp = `
+    <div class="field"><label for="otp">Enter the 6-digit code</label><input id="otp" class="otp" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="000000"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><button type="button" class="btn ghost" data-action="back">Back</button><button class="btn" type="submit">Verify and sign in</button></div>
+    <div class="hint">Prototype code: 123456</div>`;
+    return `
+  <div class="login"><form class="login-card" id="login-form" novalidate>
+    <div><b style="font-size:17px">Legal Case Desk</b><div class="hint">Recovery and legal matters · sample data</div></div>
+    <div class="seg" role="group" aria-label="Sign in as">
+      <button type="button" data-action="portal" data-value="bank" aria-pressed="false" disabled title="The bank branch portal is a separate prototype">Bank side</button>
+      <button type="button" data-action="portal" data-value="legal" aria-pressed="true">Legal team</button>
+    </div>
+    <div class="hint">${state.step === "creds" ? "Step 1 of 2: user ID and password" : "Step 2 of 2: two-factor verification"}</div>
+    ${state.step === "creds" ? creds : otp}
+    <div class="msg" role="alert">${esc(state.err)}</div>
+  </form></div>`;
+  }
+  function handleLogin(e) {
+    e.preventDefault();
+    if (state.step === "creds") {
+      const uid = document.getElementById("uid").value.trim(), pwd = document.getElementById("pwd").value;
+      if (!uid || !pwd) {state.err = "Enter your user ID and password."; render(); return;}
+      state.userId = uid; state.step = "otp"; state.err = ""; render(); document.getElementById("otp").focus(); return;
+    }
+    const code = document.getElementById("otp").value.trim();
+    if (!/^\d{6}$/.test(code)) {state.err = "Enter the 6-digit code."; render(); return;}
+    if (code !== "123456") {state.err = "That code is not right or has expired. Try again."; render(); return;}
+    state.screen = "app"; state.err = ""; state.step = "creds";
+    restoreNav();
+    render();
+  }
+
+  // ---------- shell ----------
+  const ICON = {
+    dashboard: '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="8" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="11" width="7" height="10" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>',
+    matters: '<svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',
+    reminders: '<svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7"/><path d="M10 19a2 2 0 0 0 4 0"/></svg>',
+    documents: '<svg viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>',
+    advocates: '<svg viewBox="0 0 24 24"><path d="M12 3v18M5 7h14M7 7l-3 6a3 3 0 0 0 6 0zM17 7l-3 6a3 3 0 0 0 6 0z"/></svg>',
+    reports: '<svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
+    integrations: '<svg viewBox="0 0 24 24"><path d="M9 2v6M15 2v6M7 8h10v4a5 5 0 0 1-10 0zM12 17v5"/></svg>'
+  };
+  function shell() {
+    const topActive = state.area === "top" ? state.top : "";
+    const leftActive = state.area === "left" ? state.left : "";
+    return `
+  <div class="app">
+    <aside class="side" aria-label="Left menu">
+      <div class="brand"><b>Legal Case Desk</b><span>Recovery &amp; legal CMS</span></div>
+      <nav class="nav" aria-label="Left menu">
+        ${LEFT.map(([k, l]) => `<button data-action="left" data-value="${k}" ${leftActive === k ? 'aria-current="page"' : ""}>${ICON[k]}<span>${l}</span></button>`).join("")}
+      </nav>
+      <div class="side-foot">${esc(USER.name)}<br>${esc(USER.role)}</div>
+    </aside>
+    <div class="main">
+      <nav class="topnav" aria-label="Main tabs">
+        ${TOP.map(([k, l]) => `<button data-action="top" data-value="${k}" ${topActive === k ? 'aria-current="page"' : ""}>${l}</button>`).join("")}
+      </nav>
+      <div class="searchrow">
+        <input id="search" type="search" value="${esc(state.q)}" placeholder="Search department, matter, person, date or new file set" aria-label="Search" autocomplete="off">
+        <div class="hint">Press / to search. Try Sarfaesi, SRF-2026-0412, Meridian, 16 Oct 2026, or integrations.</div>
+        <div class="results" id="results" hidden></div>
+      </div>
+      <section class="content" id="content">${content()}</section>
+    </div>
+  </div>`;
+  }
+  function render() {
+    const root = document.getElementById("root");
+    if (state.screen === "login") {root.innerHTML = loginView(); return;}
+    root.innerHTML = shell();
+    if (state.q) runSearch(state.q);
+  }
+  function content() {
+    if (state.matterId) return matterView(matterOf(state.matterId));
+    if (state.area === "left") return leftView();
+    switch (state.top) {
+      case "dept": return state.dept ? deptMatters(state.dept) : deptGrid();
+      case "daymatters": return dayMatters();
+      case "people": return peopleDir();
+      case "setup": return setupView();
+      default: return homeView();
+    }
+  }
+
+  // ---------- Home ----------
+  function homeView() {
+    const today = matters.filter(m => m.diary.some(d => d[0] === TODAY) || m.deadline === TODAY);
+    const coming = matters.filter(m => {const d = days(m.deadline); return d > 0 && d <= 10;}).sort((a, b) => a.deadline.localeCompare(b.deadline));
+    return `
+  <div class="bar pagehead"><div><h1>Welcome back, ${esc(USER.name.split(" ")[0])}</h1><div class="muted" style="font-size:13px;margin-top:2px">${longDate(TODAY)} · sample data</div></div>
+    <div class="chips">
+      <button class="btn" data-action="top" data-value="setup">+ New file set</button>
+      <button class="btn ghost" data-action="focusSearch">Find a matter</button>
+      <button class="btn ghost" data-action="top" data-value="daymatters">Matters today</button>
+    </div></div>
+  <div class="grid g2" style="margin-bottom:14px">
+    <div class="card"><h2>Today</h2><div class="list">
+      ${today.map(m => {
+      const evs = m.diary.filter(d => d[0] === TODAY).map(d => d[1]).concat(m.deadline === TODAY ? ["Deadline: " + m.nextAction] : []);
+      return `<div class="item click" data-action="openMatter" data-value="${m.id}" data-from="home"><div><b>${esc(evs.join("; "))}</b><div class="muted" style="font-size:12px">${esc(m.borrower)} · <span class="mono">${esc(m.id)}</span></div></div><span class="pill">${esc(stageName(m))}</span></div>`;
+    }).join("") || '<div class="empty">Nothing scheduled for today.</div>'}
+    </div></div>
+    <div class="card"><h2>Coming up in 10 days</h2><div class="list">
+      ${coming.map(m => `<div class="item click" data-action="openMatter" data-value="${m.id}" data-from="home"><div><b>${esc(m.nextAction)}</b><div class="muted" style="font-size:12px">${esc(m.borrower)} · <span class="mono">${esc(m.id)}</span></div></div><div>${fmt(m.deadline)} ${dayPill(m.deadline)}</div></div>`).join("") || '<div class="empty">No deadlines in the next 10 days.</div>'}
+    </div></div>
+  </div>
+  <div class="card"><h2>Departments</h2><div class="grid g3">
+    ${DEPTS.map(d => `<div class="item click" style="border:1px solid var(--line);border-radius:10px;padding:12px" data-action="dept" data-value="${d.key}" tabindex="0" role="button"><span>${esc(d.name)}</span><span class="pill">${mattersIn(d.key).length}</span></div>`).join("")}
+  </div></div>`;
+  }
+
+  // ---------- Department ----------
+  function deptGrid() {
+    return pageShell("Departments", DEPTS.length + " departments", `
+  <div class="grid g3">
+    ${DEPTS.map(d => {
+      const ms = mattersIn(d.key); const next = ms.slice().sort((a, b) => a.deadline.localeCompare(b.deadline))[0];
+      return `<div class="card dept" data-action="dept" data-value="${d.key}" tabindex="0" role="button">
+        <b>${esc(d.name)}</b><div class="muted">${ms.length} ongoing matter${ms.length === 1 ? "" : "s"}</div>
+        <div class="muted" style="font-size:12px">${next ? "Next deadline " + fmt(next.deadline) : "No matters yet"}</div></div>`;
+    }).join("")}
+  </div>`);
+  }
+  function deptMatters(key) {
+    const d = deptOf(key); const ms = mattersIn(key);
+    return `
+  <div class="crumbs"><a data-action="top" data-value="dept">Departments</a> <span>›</span> <span>${esc(d.name)}</span></div>
+  <div class="bar pagehead"><div><h1>${esc(d.name)}</h1><div class="muted" style="font-size:13px;margin-top:2px">${ms.length} ongoing matter${ms.length === 1 ? "" : "s"}</div></div>
+    ${key !== "persons" ? `<button class="btn" data-action="new-in" data-value="${key}">+ New file set</button>` : ""}</div>
+  <div class="table-wrap"><table style="min-width:720px"><thead><tr><th>Matter</th><th>Borrower</th><th>Current stage</th><th class="num">Outstanding</th><th>Next date</th><th>Advocate</th></tr></thead><tbody>
+  ${ms.map(m => `<tr class="row" data-action="openMatter" data-value="${m.id}" data-from="dept"><td class="mono">${esc(m.id)}</td><td><b>${esc(m.borrower)}</b><div class="muted" style="font-size:12px">${esc(m.branch)}</div></td><td><span class="pill p-info">${esc(stageName(m))}</span></td><td class="num">${crore(m.amount)}</td><td>${fmt(m.deadline)}<div>${dayPill(m.deadline)}</div></td><td>${esc(m.advocate)}</td></tr>`).join("") || emptyRow(6, "No ongoing matters in this department yet. Use New file set to add one.")}
+  </tbody></table></div>`;
+  }
+
+  // ---------- Matter view ----------
+  function originLabel() {
+    if (state.backTo === "dept" && state.dept) return deptOf(state.dept).name;
+    if (state.area === "left") return LEFT.find(x => x[0] === state.left)[1];
+    if (state.top === "daymatters") return "Matters";
+    if (state.top === "people") return "People";
+    if (state.top === "dept") return "Departments";
+    return "Home";
+  }
+  function matterView(m) {
+    if (!m) return `<div class="empty">This matter is no longer available. <button class="btn ghost small" data-action="back-matter">Go back</button></div>`;
+    const st = stagesOf(m);
+    const curIdx = m.stageIndex, nextName = st[curIdx + 1];
+    const strip = st.map((s, i) => {
+      const cls = i < curIdx ? "done" : i === curIdx ? "now" : "todo";
+      const sub = cls === "done" ? (m.stageDates && m.stageDates[i] ? "Done " + fmt(m.stageDates[i]) : "Completed") : cls === "now" ? "Current" : "Not started";
+      return `<div class="stage ${cls}" title="${esc(s)}"><div>${esc(s)}</div><small>${sub}</small></div>`;
+    }).join("");
+    const extras = Object.entries(m.extra || {}).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("");
+    const counts = {parties: m.parties.length, documents: m.docs.length, notices: m.notices.length, reminders: m.reminders.filter(r => r.status === "Scheduled").length, orders: m.orders.length, comms: m.comms.length};
+    const tabs = [["parties", "Parties involved"], ["documents", "Matter documents"], ["notices", "Notices"], ["reminders", "Reminders"], ["orders", "Orders"], ["comms", "Communication"]];
+    return `
+  <div class="crumbs"><button class="btn ghost small" data-action="back-matter">← Back to ${esc(originLabel())}</button></div>
+  <div class="crumbs" style="margin-top:6px"><a data-action="top" data-value="dept">Departments</a> <span>›</span> <a data-action="dept" data-value="${m.dept}">${esc(deptOf(m.dept).name)}</a> <span>›</span> <span class="mono">${esc(m.id)}</span></div>
+  <div class="card" style="margin-top:10px">
+    <div class="bar" style="margin-bottom:0"><div><h1 style="font-size:18px">${esc(m.borrower)}</h1><div class="muted" style="font-size:13px;margin-top:2px">Stage ${curIdx + 1} of ${st.length}: ${esc(stageName(m))}</div></div>
+      <div style="text-align:right"><div class="mono" style="font-size:18px">${crore(m.amount)}</div><div style="margin-top:4px">${dayPill(m.deadline)} <span class="muted" style="font-size:12px">${fmt(m.deadline)}</span></div></div></div>
+    <dl class="kv">
+      <div><dt>Loan account</dt><dd class="mono">${esc(m.account)}</dd></div>
+      <div><dt>Branch</dt><dd>${esc(m.branch)}</dd></div>
+      <div><dt>Legal owner</dt><dd>${esc(m.legal)}</dd></div>
+      <div><dt>Panel advocate</dt><dd>${esc(m.advocate)}</dd></div>
+      <div><dt>Forum</dt><dd>${esc(m.forum || "–")}</dd></div>
+      <div><dt>Case number</dt><dd class="mono">${esc(m.caseNo || "–")}</dd></div>
+      <div><dt>Recovery owner</dt><dd>${esc(m.recovery || "–")}</dd></div>
+      <div><dt>Next action</dt><dd>${esc(m.nextAction)}</dd></div>
+      ${extras}
+    </dl>
+  </div>
+  <div class="card" style="margin:14px 0">
+    <div class="bar" style="margin-bottom:12px"><h2 style="margin:0">Progress of the case</h2>
+      ${curIdx < st.length - 1 ? `<button class="btn" data-action="stage-ask">Move to next stage</button>` : `<span class="pill p-ok">All stages complete</span>`}</div>
+    <div class="stages" style="--n:${st.length}">${strip}</div>
+    <div class="legend" style="margin-top:10px"><span><i style="background:var(--done)"></i>Completed</span><span><i style="background:var(--now)"></i>Current</span><span><i style="background:var(--todo)"></i>Not started</span></div>
+    ${state.confirmStage && nextName ? `<div class="confirm" role="alertdialog" aria-label="Confirm stage change"><span>Move to <b>${esc(nextName)}</b>? Today's date (${fmt(TODAY)}) will be recorded for <b>${esc(stageName(m))}</b>.</span><button class="btn small" data-action="stage-do">Confirm</button><button class="btn ghost small" data-action="stage-cancel">Cancel</button></div>` : ""}
+  </div>
+  <div class="mlayout">
+    <div class="vtabs" role="tablist" aria-label="Matter sections">
+      ${tabs.map(([k, l]) => `<button role="tab" aria-selected="${state.mtab === k}" data-action="mtab" data-value="${k}">${l}<span class="n">${counts[k]}</span></button>`).join("")}
+    </div>
+    <div class="card" style="min-height:320px;min-width:0">${matterTab(m)}</div>
+  </div>`;
+  }
+  function matterTab(m) {
+    switch (state.mtab) {
+      case "documents": return docsTab(m);
+      case "notices": return noticesTab(m);
+      case "reminders": return remindersTab(m);
+      case "orders": return ordersTab(m);
+      case "comms": return commsTab(m);
+      default: return partiesTab(m);
+    }
+  }
+  function partiesTab(m) {
+    const list = m.parties.filter(p => state.mpcat === "All" || p.cat === state.mpcat);
+    return `
+  <div class="bar" style="margin-bottom:12px"><h2 style="margin:0">Parties involved</h2><button class="btn" data-action="panel" data-value="addParty">+ Add party</button></div>
+  ${panelIs("addParty") ? formAddParty(m) : ""}
+  <div class="chips" style="margin-bottom:12px">${["All", ...CATS].map(c => chip(c, "mpcat", c, state.mpcat)).join("")}</div>
+  <div class="table-wrap"><table style="min-width:620px"><thead><tr><th>Name</th><th>Role in matter</th><th>Designation and organisation</th><th>Email</th><th>Phone</th></tr></thead><tbody>
+  ${list.map(p => {const d = personOf(p.name); return `<tr><td><b>${esc(p.name)}</b><div class="muted" style="font-size:12px">${esc(p.cat)}</div></td><td>${esc(p.role)}</td><td>${esc(d.desig || "–")}<div class="muted" style="font-size:12px">${esc(d.org)}</div></td><td>${esc(d.email || "–")} ${copyBtn(d.email)}</td><td class="mono">${esc(d.phone || "–")} ${copyBtn(d.phone)}</td></tr>`;}).join("") || emptyRow(5, "No parties in this category.")}
+  </tbody></table></div>`;
+  }
+  function docsTab(m) {
+    const types = ["All", ...new Set(m.docs.map(d => d.type))];
+    const list = m.docs.filter(d => state.mdtype === "All" || d.type === state.mdtype);
+    return `
+  <div class="bar" style="margin-bottom:12px"><h2 style="margin:0">Matter documents</h2><button class="btn" data-action="panel" data-value="upload">Upload document</button></div>
+  ${panelIs("upload") ? formUpload() : ""}
+  <div class="chips" style="margin-bottom:12px">${types.map(t => chip(t, "mdtype", t, state.mdtype)).join("")}</div>
+  <div class="table-wrap"><table style="min-width:620px"><thead><tr><th>Document</th><th>Type</th><th>Status</th><th>Version</th><th>Date</th><th>Uploaded by</th></tr></thead><tbody>
+  ${list.map(d => `<tr><td><b>${esc(d.name)}</b></td><td><span class="pill">${esc(d.type)}</span></td><td>${esc(d.status)}</td><td class="mono">${esc(d.ver)}</td><td>${fmt(d.date)}</td><td>${esc(d.by)}</td></tr>`).join("") || emptyRow(6, "No documents of this type yet.")}
+  </tbody></table></div>`;
+  }
+  function noticesTab(m) {
+    const serving = state.panel && state.panel.kind === "serve" ? m.notices[state.panel.i] : null;
+    return `
+  <h2>Notices issued</h2>
+  ${serving ? formServe(state.panel.i) : ""}
+  <div class="table-wrap"><table style="min-width:680px"><thead><tr><th>Issued</th><th>Notice</th><th>Dispatch</th><th>Reference</th><th>Served on</th><th>Status</th><th></th></tr></thead><tbody>
+  ${m.notices.map((n, i) => `<tr><td>${fmt(n.date)}</td><td>${esc(n.type)}</td><td>${esc(n.mode)}</td><td class="mono">${esc(n.ref)}</td><td>${n.served ? fmt(n.served) : "–"}</td><td><span class="pill ${/Served|Delivered|Published/.test(n.status) ? "p-ok" : "p-warn"}">${esc(n.status)}</span></td><td>${/Pending|Dispatched/.test(n.status) || !n.served ? `<button class="btn ghost small" data-action="panel" data-value="serve" data-i="${i}">Record service</button>` : ""}</td></tr>`).join("") || emptyRow(7, "No notices issued on this matter yet.")}
+  </tbody></table></div>`;
+  }
+  function remindersTab(m) {
+    const sorted = m.reminders.map((r, i) => ({r, i})).sort((a, b) => a.r.date.localeCompare(b.r.date));
+    const list = sorted.filter(x => state.mrstat === "All" || x.r.status === state.mrstat);
+    return `
+  <div class="bar" style="margin-bottom:12px"><h2 style="margin:0">Reminders and chasers</h2><button class="btn" data-action="panel" data-value="newChaser">+ New chaser</button></div>
+  ${panelIs("newChaser") ? formChaser(m) : ""}
+  <div class="chips" style="margin-bottom:12px">${["All", "Scheduled", "Sent"].map(s => chip(s, "mrstat", s, state.mrstat)).join("")}</div>
+  <div class="table-wrap"><table style="min-width:680px"><thead><tr><th>Date</th><th>To</th><th>Channel</th><th>Subject</th><th>Status</th><th></th></tr></thead><tbody>
+  ${list.map(({r, i}) => `<tr><td>${fmt(r.date)} ${r.status === "Scheduled" ? dayPill(r.date) : ""}</td><td>${esc(r.to)}</td><td>${esc(r.channel)}</td><td>${esc(r.subject)}</td><td><span class="pill ${r.status === "Sent" ? "p-ok" : "p-info"}">${esc(r.status)}</span></td><td>${r.status === "Scheduled" ? `<button class="btn small" data-action="send-chaser" data-value="${m.id}" data-i="${i}">Send now</button>` : ""}</td></tr>`).join("") || emptyRow(6, "No reminders in this view.")}
+  </tbody></table></div>`;
+  }
+  function ordersTab(m) {
+    return `
+  <h2>Order copies</h2>
+  <div class="table-wrap"><table style="min-width:680px"><thead><tr><th>Order date</th><th>Forum</th><th>Type</th><th>Next date</th><th>Summary</th><th></th></tr></thead><tbody>
+  ${m.orders.map(o => `<tr><td>${fmt(o.date)}</td><td>${esc(o.forum)}</td><td><span class="pill">${esc(o.type)}</span></td><td>${o.next ? fmt(o.next) + " " + dayPill(o.next) : "–"}</td><td>${esc(o.summary)}</td><td><button class="btn ghost small" data-action="open-copy" data-value="${esc(o.type)}">View copy</button></td></tr>`).join("") || emptyRow(6, "No orders recorded on this matter yet.")}
+  </tbody></table></div>
+  <p class="hint" style="margin-top:10px">Order copies are held in the bank's document system. Viewing a copy opens it from there in the live system.</p>`;
+  }
+  function commsTab(m) {
+    const list = m.comms.filter(c => state.mcdir === "All" || c.dir === state.mcdir);
+    return `
+  <div class="bar" style="margin-bottom:12px"><h2 style="margin:0">Communication</h2><button class="btn" data-action="panel" data-value="compose">Write email</button></div>
+  ${panelIs("compose") ? formCompose(m) : ""}
+  <div class="chips" style="margin-bottom:12px">${["All", "Sent", "Received"].map(s => chip(s, "mcdir", s, state.mcdir)).join("")}</div>
+  <div class="list">
+  ${list.map(c => `<div class="item" style="align-items:flex-start"><div style="min-width:0;flex:1 1 360px"><span class="pill ${c.dir === "Sent" ? "p-info" : "p-ok"}">${esc(c.dir)}</span> <b>${esc(c.subject)}</b><div class="muted" style="font-size:13px;margin-top:4px">${esc(c.dir === "Sent" ? "To" : "From")} ${esc(c.party)} · ${esc(c.channel)}</div><div style="margin-top:4px">${esc(c.summary)}</div></div><span class="mono muted" style="font-size:13px">${fmt(c.date)}</span></div>`).join("") || `<div class="empty">No messages in this view.</div>`}
+  </div>`;
+  }
+
+  // ---------- Panels (inline forms inside a matter) ----------
+  function panelHead(title) {return `<div class="bar" style="margin-bottom:10px"><b>${esc(title)}</b><button type="button" class="btn ghost small" data-action="panel-close">Close</button></div>`;}
+  function partySelect(m, name, extra) {return `<select id="${name}Sel" name="${name}" data-req>${m.parties.filter(p => p.name).map(p => `<option>${esc(p.name)}</option>`).join("")}${extra || ""}</select>`;}
+  function formAddParty(m) {
+    return `<form class="panel" data-form="party" novalidate>${panelHead("Add a party to " + m.id)}
+    <div class="form">
+      <div class="field" data-f="name"><label for="pn">Full name</label><input id="pn" name="name" data-req><span class="err">Enter the full name.</span></div>
+      <div class="field" data-f="cat"><label for="pc">Category</label><select id="pc" name="cat" data-req>${CATS.map(c => `<option>${c}</option>`).join("")}</select></div>
+      <div class="field" data-f="role"><label for="pr">Role in this matter</label><input id="pr" name="role" data-req placeholder="e.g. Borrower, Witness"><span class="err">Enter the role in this matter.</span></div>
+      <div class="field" data-f="desig"><label for="pd">Designation</label><input id="pd" name="desig"></div>
+      <div class="field" data-f="org"><label for="po">Organisation</label><input id="po" name="org"></div>
+      <div class="field" data-f="phone"><label for="pp">Phone</label><input id="pp" name="phone" inputmode="tel" placeholder="+91"></div>
+      <div class="field full" data-f="email"><label for="pe">Email</label><input id="pe" name="email" type="email" placeholder="name@example.com"><span class="err">Enter a valid email address.</span></div>
+    </div>
+    <div class="actions"><button class="btn ghost" type="button" data-action="panel-close">Cancel</button><button class="btn" type="submit">Add party</button></div></form>`;
+  }
+  function formUpload() {
+    return `<form class="panel" data-form="upload" novalidate>${panelHead("Upload a document")}
+    <div class="form">
+      <div class="field full" data-f="file"><label for="uf">File</label><input id="uf" name="file" type="file" data-req><span class="hint">PDF, JPG or PNG. The file is stored in the bank's document system.</span><span class="err">Choose a file to upload.</span></div>
+      <div class="field" data-f="dtype"><label for="ut">Document type</label><select id="ut" name="dtype" data-req>${DOC_TYPES.map(t => `<option>${t}</option>`).join("")}</select></div>
+      <div class="field" data-f="dstatus"><label for="us">Status</label><select id="us" name="dstatus">${DOC_STATUS.map(t => `<option>${t}</option>`).join("")}</select></div>
+      <div class="field" data-f="ddate"><label for="ud">Document date</label><input id="ud" name="ddate" type="date" value="${TODAY}" data-req><span class="err">Enter the document date.</span></div>
+    </div>
+    <div class="actions"><button class="btn ghost" type="button" data-action="panel-close">Cancel</button><button class="btn" type="submit">Save document</button></div></form>`;
+  }
+  function formServe(i) {
+    return `<form class="panel" data-form="serve" data-i="${i}" novalidate>${panelHead("Record service of notice")}
+    <div class="form">
+      <div class="field" data-f="served"><label for="sv">Date served</label><input id="sv" name="served" type="date" value="${TODAY}" data-req><span class="err">Enter the date the notice was served.</span></div>
+      <div class="field" data-f="status"><label for="ss">Outcome</label><select id="ss" name="status">${["Served", "Returned", "Refused"].map(s => `<option>${s}</option>`).join("")}</select></div>
+      <div class="field full" data-f="ref"><label for="sr">Proof of service reference (optional)</label><input id="sr" name="ref" placeholder="AD card or postal tracking number"></div>
+    </div>
+    <div class="actions"><button class="btn ghost" type="button" data-action="panel-close">Cancel</button><button class="btn" type="submit">Save</button></div></form>`;
+  }
+  function formChaser(m) {
+    return `<form class="panel" data-form="chaser" novalidate>${panelHead("New chaser")}
+    <div class="form">
+      <div class="field" data-f="to"><label for="ct">To</label><select id="ct" name="to" data-req>${m.parties.map(p => `<option>${esc(p.name)}</option>`).join("")}<option>Branch</option></select></div>
+      <div class="field" data-f="channel"><label for="cc">Channel</label><select id="cc" name="channel">${CHANNELS.map(c => `<option>${c}</option>`).join("")}</select></div>
+      <div class="field" data-f="date"><label for="cd">Send on</label><input id="cd" name="date" type="date" value="${TODAY}" data-req><span class="err">Choose the date to send.</span></div>
+      <div class="field" data-f="subject"><label for="cs">Subject</label><input id="cs" name="subject" data-req><span class="err">Enter a subject.</span></div>
+      <div class="field full" data-f="message"><label for="cm">Message (optional)</label><textarea id="cm" name="message" rows="2"></textarea></div>
+    </div>
+    <div class="actions"><button class="btn ghost" type="button" data-action="panel-close">Cancel</button><button class="btn" type="submit">Schedule chaser</button></div></form>`;
+  }
+  function formCompose(m) {
+    return `<form class="panel" data-form="compose" novalidate>${panelHead("Write email")}
+    <div class="form">
+      <div class="field full" data-f="to"><label for="kt">To</label>${partySelect(m, "to")}</div>
+      <div class="field full" data-f="subject"><label for="ks">Subject</label><input id="ks" name="subject" data-req><span class="err">Enter a subject.</span></div>
+      <div class="field full" data-f="message"><label for="km">Message</label><textarea id="km" name="message" rows="4" data-req></textarea><span class="err">Write the message.</span></div>
+    </div>
+    <div class="actions"><button class="btn ghost" type="button" data-action="panel-close">Cancel</button><button class="btn" type="submit">Save to matter</button></div>
+    <p class="hint" style="margin-top:8px">Saved to the matter now. Sending from the CMS needs the email integration to be live.</p></form>`;
+  }
+
+  // ---------- Matters (day view) ----------
+  function dayMatters() {
+    const day = state.day;
+    const rows = matters.filter(m => m.diary.some(d => d[0] === day) || m.deadline === day);
+    return `
+  <div class="bar pagehead"><div><h1>Matters</h1><div class="muted" style="font-size:13px;margin-top:2px">${longDate(day)} · ${rows.length} matter${rows.length === 1 ? "" : "s"}</div></div>
+    <div class="chips">
+      <button class="btn ghost small" data-action="shiftDay" data-value="-1" aria-label="Previous day">← Previous</button>
+      <input type="date" id="dayPick" value="${day}" aria-label="Choose a date" style="background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 8px">
+      <button class="btn ghost small" data-action="shiftDay" data-value="1" aria-label="Next day">Next →</button>
+      <button class="btn small" data-action="today" ${day === TODAY ? "disabled" : ""}>Today</button>
+    </div></div>
+  <div class="table-wrap"><table style="min-width:680px"><thead><tr><th>Matter</th><th>Borrower</th><th>Events on this day</th><th>Stage</th><th>Advocate</th></tr></thead><tbody>
+  ${rows.map(m => {
+      const evs = m.diary.filter(d => d[0] === day).map(d => esc(d[1])).concat(m.deadline === day ? ["Deadline: " + esc(m.nextAction)] : []);
+      return `<tr class="row" data-action="openMatter" data-value="${m.id}" data-from="daymatters"><td class="mono">${esc(m.id)}</td><td><b>${esc(m.borrower)}</b></td><td>${evs.join("<br>")}</td><td><span class="pill p-info">${esc(stageName(m))}</span></td><td>${esc(m.advocate)}</td></tr>`;
+    }).join("") || emptyRow(5, "No events on this date.")}
+  </tbody></table></div>`;
+  }
+
+  // ---------- People (top tab) ----------
+  function peopleTable(q) {
+    const lq = (q || "").toLowerCase();
+    const list = PEOPLE.filter(p => (state.pgCat === "All" || p.cat === state.pgCat) && (!lq || [p.name, p.desig, p.org, p.email].join(" ").toLowerCase().includes(lq)));
+    return `<div class="table-wrap"><table style="min-width:780px"><thead><tr><th>Name</th><th>Designation</th><th>Organisation</th><th>Email</th><th>Phone</th><th>Category</th></tr></thead><tbody>
+  ${list.map(p => `<tr><td><b>${esc(p.name)}</b></td><td>${esc(p.desig)}</td><td>${esc(p.org)}</td><td>${esc(p.email || "–")} ${copyBtn(p.email)}</td><td class="mono">${esc(p.phone)} ${copyBtn(p.phone)}</td><td><span class="pill">${esc(p.cat)}</span></td></tr>`).join("") || emptyRow(6, "No one matches that search.")}
+  </tbody></table></div>`;
+  }
+  function peopleDir() {
+    return pageShell("People", "Organisation directory: internal staff, auditors, advocates, valuers and witnesses", `
+  <div class="bar" style="margin-bottom:12px"><div class="chips">${["All", ...CATS].map(c => chip(c, "pgCat", c, state.pgCat)).join("")}</div>
+    <button class="btn" data-action="panel" data-value="person">+ Add person</button></div>
+  ${panelIs("person") ? formPerson() : ""}
+  ${searchBox("Search by name, designation, organisation or email")}
+  <div id="listArea">${peopleTable(state.listQ)}</div>`);
+  }
+  function formPerson() {
+    return `<form class="panel" data-form="person" novalidate>${panelHead("Add a person to the directory")}
+    <div class="form">
+      <div class="field" data-f="name"><label for="qn">Full name</label><input id="qn" name="name" data-req><span class="err">Enter the full name.</span></div>
+      <div class="field" data-f="cat"><label for="qc">Category</label><select id="qc" name="cat">${CATS.map(c => `<option>${c}</option>`).join("")}</select></div>
+      <div class="field" data-f="desig"><label for="qd">Designation</label><input id="qd" name="desig" data-req><span class="err">Enter the designation.</span></div>
+      <div class="field" data-f="org"><label for="qo">Organisation</label><input id="qo" name="org"></div>
+      <div class="field" data-f="email"><label for="qe">Email</label><input id="qe" name="email" type="email"><span class="err">Enter a valid email address.</span></div>
+      <div class="field" data-f="phone"><label for="qp">Phone</label><input id="qp" name="phone" inputmode="tel"></div>
+    </div>
+    <div class="actions"><button class="btn ghost" type="button" data-action="panel-close">Cancel</button><button class="btn" type="submit">Add to directory</button></div></form>`;
+  }
+
+  // ---------- New file set ----------
+  function specificFields(key) {
+    const list = FIELDS[key] || [];
+    if (!list.length) return `<div class="hint full">No extra fields for this matter type.</div>`;
+    return list.map(([n, l, t]) => `<div class="field" data-f="${n}"><label for="x_${n}">${esc(l)}</label><input id="x_${n}" name="${n}" data-req ${t === "date" ? 'type="date"' : 'inputmode="numeric"'} ${t === "num" ? "data-num" : ""}><span class="err">Enter ${esc(l.toLowerCase())}.</span></div>`).join("");
+  }
+  function setupView() {
+    const d = deptOf(state.setupDept) || DEPTS[0];
+    return `
+  <div class="bar pagehead"><div><h1>New file set</h1><div class="muted" style="font-size:13px;margin-top:2px">Fill the common details, then the fields for the matter type.</div></div></div>
+  <div class="card">
+    <form id="setup-form" data-form="setup" class="form" novalidate>
+      <div class="section-title">Matter type</div>
+      <div class="field full" data-f="dept"><label for="sdept">Matter type (department)</label>
+        <select id="sdept" name="dept" data-req>${DEPTS.filter(x => x.key !== "persons").map(x => `<option value="${x.key}" ${x.key === d.key ? "selected" : ""}>${esc(x.name)}</option>`).join("")}</select></div>
+      <div class="section-title">Borrower and loan</div>
+      <div class="field" data-f="borrower"><label for="fb">Borrower name</label><input id="fb" name="borrower" data-req placeholder="As on CBS"><span class="err">Enter the borrower name.</span></div>
+      <div class="field" data-f="account"><label for="fa">Loan account number</label><input id="fa" name="account" data-req placeholder="As on CBS"><span class="err">Enter the loan account number.</span></div>
+      <div class="field" data-f="branch"><label for="fbr">Branch</label><input id="fbr" name="branch" data-req placeholder="e.g. Karol Bagh"><span class="err">Enter the branch.</span></div>
+      <div class="field" data-f="amount"><label for="fam">Outstanding amount (₹)</label><input id="fam" name="amount" inputmode="numeric" data-req data-num placeholder="e.g. 4825000"><span class="err">Enter an amount greater than zero.</span></div>
+      <div class="section-title">Ownership and dates</div>
+      <div class="field" data-f="legal"><label for="fl">Legal owner</label><select id="fl" name="legal" data-req><option value="">Select</option><option>Anjali Rao</option><option>Rohit Nair</option></select><span class="err">Choose a legal owner.</span></div>
+      <div class="field" data-f="advocate"><label for="fadv">Panel advocate</label><select id="fadv" name="advocate"><option value="">Assign later</option><option>Suresh Iyer</option><option>Farah Khan</option></select></div>
+      <div class="field" data-f="deadline"><label for="fdl">First deadline</label><input id="fdl" name="deadline" type="date" data-req><span class="err">Enter the first deadline.</span></div>
+      <div class="field" data-f="forum"><label for="ffo">Forum</label><input id="ffo" name="forum" placeholder="e.g. DRT-I, Delhi"></div>
+      <div class="section-title">Details for ${esc(d.name)}</div>
+      <div id="specific" class="form" style="grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px">${specificFields(d.key)}</div>
+      <div class="full" style="display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;margin-top:6px"><button type="button" class="btn ghost" data-action="top" data-value="dept">Cancel</button><button class="btn" type="submit">Create file set</button></div>
+    </form>
+  </div>`;
+  }
+
+  // ---------- Left-hand views ----------
+  function allMattersTable(q) {
+    const lq = (q || "").toLowerCase();
+    const list = matters.filter(m => !lq || [m.id, m.borrower, stageName(m), deptOf(m.dept).name, m.account].join(" ").toLowerCase().includes(lq));
+    return `<div class="table-wrap"><table style="min-width:760px"><thead><tr><th>Matter</th><th>Department</th><th>Borrower</th><th>Stage</th><th>Next date</th><th>Advocate</th></tr></thead><tbody>
+  ${list.map(m => `<tr class="row" data-action="openMatter" data-value="${m.id}" data-from="left"><td class="mono">${esc(m.id)}</td><td>${esc(deptOf(m.dept).name)}</td><td>${esc(m.borrower)}</td><td><span class="pill p-info">${esc(stageName(m))}</span></td><td>${fmt(m.deadline)} ${dayPill(m.deadline)}</td><td>${esc(m.advocate)}</td></tr>`).join("") || emptyRow(6, "No matter matches that search.")}
+  </tbody></table></div>`;
+  }
+  function docsTable(q) {
+    const lq = (q || "").toLowerCase();
+    const rows = matters.flatMap(m => m.docs.map(d => ({...d, m})))
+      .filter(d => (state.pgDtype === "All" || d.type === state.pgDtype) && (!lq || [d.name, d.m.id, d.m.borrower].join(" ").toLowerCase().includes(lq)));
+    return `<div class="table-wrap"><table style="min-width:760px"><thead><tr><th>Document</th><th>Matter</th><th>Type</th><th>Status</th><th>Date</th><th>Uploaded by</th></tr></thead><tbody>
+  ${rows.map(d => `<tr><td><b>${esc(d.name)}</b></td><td><a href="#" data-action="openMatter" data-value="${d.m.id}" data-from="left" style="color:var(--accent);font-family:var(--mono);font-size:13px">${esc(d.m.id)}</a><div class="muted" style="font-size:12px">${esc(d.m.borrower)}</div></td><td><span class="pill">${esc(d.type)}</span></td><td>${esc(d.status)}</td><td>${fmt(d.date)}</td><td>${esc(d.by)}</td></tr>`).join("") || emptyRow(6, "No documents match this view.")}
+  </tbody></table></div>`;
+  }
+  function remindersTable(q) {
+    const lq = (q || "").toLowerCase();
+    const all = matters.flatMap(m => m.reminders.map((r, i) => ({r, i, m})))
+      .filter(x => (state.pgRstat === "All" || x.r.status === state.pgRstat) && (!lq || [x.r.to, x.r.subject, x.m.id, x.m.borrower].join(" ").toLowerCase().includes(lq)))
+      .sort((a, b) => a.r.date.localeCompare(b.r.date));
+    return `<div class="table-wrap"><table style="min-width:820px"><thead><tr><th>Send on</th><th>Matter</th><th>To</th><th>Channel</th><th>Subject</th><th>Status</th><th></th></tr></thead><tbody>
+  ${all.map(({r, i, m}) => `<tr><td>${fmt(r.date)} ${r.status === "Scheduled" ? dayPill(r.date) : ""}</td><td class="mono">${esc(m.id)}<div class="muted" style="font-family:var(--sans);font-size:12px">${esc(m.borrower)}</div></td><td>${esc(r.to)}</td><td>${esc(r.channel)}</td><td>${esc(r.subject)}</td><td><span class="pill ${r.status === "Sent" ? "p-ok" : "p-info"}">${esc(r.status)}</span></td><td>${r.status === "Scheduled" ? `<button class="btn small" data-action="send-chaser" data-value="${m.id}" data-i="${i}">Send now</button>` : ""}</td></tr>`).join("") || emptyRow(7, "No reminders match this view.")}
+  </tbody></table></div>`;
+  }
+  function advocatesTable(q) {
+    const lq = (q || "").toLowerCase();
+    const adv = PEOPLE.filter(p => p.desig === "Panel Advocate" && (!lq || [p.name, p.org].join(" ").toLowerCase().includes(lq)));
+    return `<div class="table-wrap"><table style="min-width:900px"><thead><tr><th>Advocate</th><th>Firm</th><th>Contact</th><th>Matters</th><th>Chasers scheduled</th><th>Next hearing</th></tr></thead><tbody>
+  ${adv.map(a => {
+      const ms = matters.filter(m => m.advocate === a.name); const sched = ms.reduce((n, m) => n + m.reminders.filter(r => r.status === "Scheduled").length, 0);
+      const hearings = ms.flatMap(m => m.diary.filter(d => d[2] === "Hearing").map(d => d[0])).sort()[0];
+      return `<tr><td><b>${esc(a.name)}</b></td><td>${esc(a.org)}</td><td>${esc(a.email)} ${copyBtn(a.email)}<div class="mono muted" style="font-size:12px">${esc(a.phone)}</div></td><td class="mono">${ms.map(m => esc(m.id)).join("<br>") || "–"}</td><td class="mono">${sched}</td><td>${hearings ? fmt(hearings) + " " + dayPill(hearings) : "–"}</td></tr>`;
+    }).join("") || emptyRow(6, "No advocate matches that search.")}
+  </tbody></table></div>`;
+  }
+  function reportsView() {
+    const rows = DEPTS.filter(d => d.key !== "persons").map(d => {
+      const ms = mattersIn(d.key);
+      const total = ms.reduce((s, m) => s + m.amount, 0);
+      const next = ms.map(m => m.deadline).sort()[0];
+      return {name: d.name, n: ms.length, total, next};
+    });
+    const all = rows.reduce((s, r) => s + r.total, 0);
+    return pageShell("Reports", "Pipeline by department. Figures update as matters change.", `
+  <div class="grid g3" style="margin-bottom:14px">
+    <div class="card kpi"><span>Ongoing matters</span><b>${matters.length}</b></div>
+    <div class="card kpi"><span>Total outstanding</span><b>${crore(all)}</b></div>
+    <div class="card kpi"><span>Deadlines missed</span><b>${matters.filter(m => days(m.deadline) < 0).length}</b></div>
+  </div>
+  <div class="table-wrap"><table style="min-width:640px"><thead><tr><th>Department</th><th class="num">Ongoing</th><th class="num">Outstanding</th><th>Next deadline</th></tr></thead><tbody>
+  ${rows.map(r => `<tr><td><b>${esc(r.name)}</b></td><td class="num">${r.n}</td><td class="num">${r.total ? crore(r.total) : "–"}</td><td>${r.next ? fmt(r.next) + " " + dayPill(r.next) : "–"}</td></tr>`).join("")}
+  </tbody></table></div>
+  <p class="hint" style="margin-top:10px">Exports to Excel and PDF come with the live reporting service.</p>`);
+  }
+  function dashboardView() {
+    const due = matters.filter(m => days(m.deadline) <= 10).sort((a, b) => a.deadline.localeCompare(b.deadline));
+    const sched = matters.flatMap(m => m.reminders.map((r, i) => ({r, i, m}))).filter(x => x.r.status === "Scheduled").sort((a, b) => a.r.date.localeCompare(b.r.date));
+    const counts = DEPTS.filter(d => d.key !== "persons").map(d => ({name: d.name, n: mattersIn(d.key).length}));
+    const max = Math.max(1, ...counts.map(c => c.n));
+    const connected = INTEG.filter(i => i.status === "Connected").length;
+    return pageShell("Dashboard", "Everything in one place: matters, deadlines and connections", `
+  <div class="grid g4" style="margin-bottom:14px">
+    <div class="card kpi"><span>Ongoing matters</span><b>${matters.length}</b></div>
+    <div class="card kpi warn"><span>Due within 10 days</span><b>${due.length}</b></div>
+    <div class="card kpi"><span>Chasers scheduled</span><b>${sched.length}</b></div>
+    <div class="card kpi"><span>Integrations live</span><b>${connected} / ${INTEG.length}</b></div>
+  </div>
+  <div class="grid g21">
+    <div class="card"><h2>Matters by department</h2><div class="bars">
+      ${counts.map(c => `<div class="row"><span>${esc(c.name)}</span><div class="track"><i style="width:${Math.round(c.n / max * 100)}%"></i></div><span class="mono" style="text-align:right">${c.n}</span></div>`).join("")}
+    </div></div>
+    <div class="card"><h2>Next 10 days</h2><div class="list">
+      ${due.map(m => `<div class="item click" data-action="openMatter" data-value="${m.id}" data-from="left"><div><b>${esc(m.nextAction)}</b><div class="muted" style="font-size:12px">${esc(m.borrower)}</div></div>${dayPill(m.deadline)}</div>`).join("") || '<div class="empty">Nothing due in the next 10 days.</div>'}
+    </div></div>
+  </div>
+  <div class="card" style="margin-top:14px"><h2>Chasers scheduled</h2><div class="list">
+    ${sched.map(x => `<div class="item"><div><span class="mono muted">${fmt(x.r.date)}</span> · <b>${esc(x.r.to)}</b> · ${esc(x.r.subject)}<div class="muted" style="font-size:12px">${esc(x.m.id)} · ${esc(x.r.channel)}</div></div><button class="btn small" data-action="send-chaser" data-value="${x.m.id}" data-i="${x.i}">Send now</button></div>`).join("") || '<div class="empty">No chasers scheduled.</div>'}
+  </div></div>`);
+  }
+  function integrationsView() {
+    const cfgPanel = state.cfg ? cfgForm(INTEG.find(i => i.key === state.cfg)) : "";
+    const counts = {connected: INTEG.filter(i => i.status === "Connected").length, pending: INTEG.filter(i => i.status === "Pending approval").length, none: INTEG.filter(i => i.status === "Not configured").length};
+    return pageShell("Integrations", "Connections to outside systems and apps. Each one needs bank IT approval before it goes live.", `
+  <div class="grid g3" style="margin-bottom:14px">
+    <div class="card kpi"><span>Connected</span><b>${counts.connected}</b></div>
+    <div class="card kpi warn"><span>Waiting for approval</span><b>${counts.pending}</b></div>
+    <div class="card kpi"><span>Not set up</span><b>${counts.none}</b></div>
+  </div>
+  ${cfgPanel}
+  <div class="table-wrap"><table style="min-width:980px"><thead><tr><th>System</th><th>What it does in the CMS</th><th>Status</th><th>Environment</th><th>Last sync</th><th>Owner</th><th></th></tr></thead><tbody>
+  ${INTEG.map(i => `<tr><td><b>${esc(i.name)}</b></td><td style="max-width:360px">${esc(i.purpose)}<div class="muted" style="font-size:12px;margin-top:3px">${esc(i.note)}</div></td><td>${statusPill(i.status)}</td><td>${esc(i.env || "–")}</td><td class="mono">${esc(i.last || "–")}</td><td>${esc(i.owner || "–")}</td>
+    <td><div class="actions-row"><button class="btn ghost small" data-action="cfg" data-value="${i.key}">${i.status === "Connected" ? "Settings" : "Set up"}</button>${i.status === "Connected" ? `<button class="btn ghost small" data-action="sync" data-value="${i.key}">Sync now</button>` : ""}</div></td></tr>`).join("")}
+  </tbody></table></div>
+  <h2 style="margin-top:20px">Activity log</h2>
+  <div class="table-wrap"><table style="min-width:680px"><thead><tr><th>Time</th><th>System</th><th>Event</th><th>Result</th></tr></thead><tbody>
+  ${INTEG_LOG.slice(0, 12).map(l => `<tr><td class="mono">${esc(l[0])}</td><td>${esc(l[1])}</td><td>${esc(l[2])}</td><td>${esc(l[3])}</td></tr>`).join("")}
+  </tbody></table></div>`);
+  }
+  function cfgForm(i) {
+    return `<form class="panel" data-form="cfg" data-key="${i.key}" novalidate>${panelHead("Set up: " + i.name)}
+    <p class="hint" style="margin:0 0 12px">Login details are stored in the bank's secure vault. They are never entered or shown on these screens.</p>
+    <div class="form">
+      <div class="field" data-f="env"><label for="ce">Environment</label><select id="ce" name="env" data-req><option>UAT</option><option>Production</option></select></div>
+      <div class="field" data-f="auth"><label for="ca">Authentication</label><select id="ca" name="auth" data-req><option>OAuth 2.0</option><option>API key</option><option>Client certificate</option><option>SFTP key</option></select></div>
+      <div class="field full" data-f="endpoint"><label for="cu">Endpoint address</label><input id="cu" name="endpoint" data-req data-https placeholder="https://"><span class="hint">Must start with https://</span><span class="err">Enter an address that starts with https://</span></div>
+      <div class="field" data-f="schedule"><label for="cs">Sync schedule</label><select id="cs" name="schedule" data-req><option>Real time</option><option>Hourly</option><option>Daily at 06:00</option><option>Manual only</option></select></div>
+      <div class="field" data-f="owner"><label for="co">Data owner</label><input id="co" name="owner" data-req value="Bank IT"><span class="err">Enter the data owner.</span></div>
+    </div>
+    <div id="cfgMsg" class="hint" role="status" style="margin-top:10px;min-height:18px">${esc(state.cfgMsg)}</div>
+    <div class="actions"><button class="btn ghost" type="button" data-action="cfg-close">Cancel</button><button class="btn ghost" type="button" data-action="cfg-test">Test connection</button><button class="btn" type="submit">Save settings</button></div>
+  </form>`;
+  }
+
+  // ---------- Search ----------
+  function runSearch(q) {
+    const box = document.getElementById("results"); if (!box) return;
+    q = q.trim();
+    if (!q) {box.hidden = true; box.innerHTML = ""; return;}
+    const lq = q.toLowerCase();
+    const deptHits = DEPTS.filter(d => d.name.toLowerCase().includes(lq));
+    const mHits = matters.filter(m => m.id.toLowerCase().includes(lq) || m.borrower.toLowerCase().includes(lq) || m.account.replace(/\s/g, "").includes(lq.replace(/\s/g, "")));
+    const pHits = PEOPLE.filter(p => [p.name, p.email, p.desig, p.org].some(x => x.toLowerCase().includes(lq)));
+    const iHits = INTEG.filter(i => i.name.toLowerCase().includes(lq));
+    const dm = q.match(/^(\d{1,2})\s+([a-z]{3})\w*\.?\s*(\d{4})?$/i);
+    const mi = dm ? MONTHS.findIndex(x => x.toLowerCase() === dm[2].toLowerCase()) : -1;
+    const dayHit = mi >= 0 ? `${dm[3] || "2026"}-${String(mi + 1).padStart(2, "0")}-${String(dm[1]).padStart(2, "0")}` : null;
+    const newHit = /new|file|set/i.test(q);
+    const intHit = /integr|sync|connect|api|cbs|sms|email/i.test(q);
+    let html = "";
+    if (deptHits.length) html += `<div><h3>Department</h3>${deptHits.map(d => `<div class="res" data-action="dept" data-value="${d.key}" tabindex="0"><b>${esc(d.name)}</b><span class="muted">${mattersIn(d.key).length} matters</span></div>`).join("")}</div>`;
+    if (mHits.length) html += `<div><h3>Matters</h3>${mHits.map(m => `<div class="res" data-action="openMatter" data-value="${m.id}" data-from="left" tabindex="0"><span class="mono">${esc(m.id)}</span><span>${esc(m.borrower)} · ${esc(stageName(m))}</span></div>`).join("")}</div>`;
+    if (pHits.length) html += `<div><h3>People</h3>${pHits.map(p => `<div class="res" data-action="top" data-value="people" tabindex="0"><span><b>${esc(p.name)}</b> · ${esc(p.desig)}</span><span class="muted">${esc(p.email || p.phone)}</span></div>`).join("")}</div>`;
+    if (dayHit) {const hits = matters.filter(m => m.diary.some(d => d[0] === dayHit) || m.deadline === dayHit); html += `<div><h3>Matters on ${fmt(dayHit)}</h3>${hits.map(m => `<div class="res" data-action="openMatter" data-value="${m.id}" data-from="daymatters" tabindex="0"><span class="mono">${esc(m.id)}</span><span>${esc(m.borrower)}</span></div>`).join("") || '<div class="muted" style="padding:6px">No matters on this date.</div>'}</div>`;}
+    if (iHits.length || intHit) html += `<div><h3>Integrations</h3>${(iHits.length ? iHits : INTEG.slice(0, 3)).map(i => `<div class="res" data-action="left" data-value="integrations" tabindex="0"><span>${esc(i.name)}</span>${statusPill(i.status)}</div>`).join("")}</div>`;
+    if (newHit) html += `<div><h3>New file set</h3><div class="res" data-action="top" data-value="setup" tabindex="0"><span>Open the New File Set form</span><span class="muted">Choose a matter type</span></div></div>`;
+    if (!html) html = `<div class="muted" style="padding:6px">Nothing found for "${esc(q)}".</div>`;
+    box.innerHTML = html; box.hidden = false;
+  }
+  function listHTML() {
+    if (state.area === "top" && state.top === "people") return peopleTable(state.listQ);
+    switch (state.left) {
+      case "matters": return allMattersTable(state.listQ);
+      case "documents": return docsTable(state.listQ);
+      case "reminders": return remindersTable(state.listQ);
+      case "advocates": return advocatesTable(state.listQ);
+    }
+    return "";
+  }
+
+  // ---------- Left views ----------
+  function leftView() {
+    switch (state.left) {
+      case "matters": return pageShell("All matters", matters.length + " ongoing matters across departments", `${searchBox("Search by matter, borrower, account, stage or department")}<div id="listArea">${allMattersTable(state.listQ)}</div>`);
+      case "reminders": return pageShell("Reminders", "Chasers across all matters. Send now or review what has gone out.", `
+      <div class="chips" style="margin-bottom:12px">${["All", "Scheduled", "Sent"].map(s => chip(s, "pgRstat", s, state.pgRstat)).join("")}</div>
+      ${searchBox("Search by subject, person, matter or borrower")}<div id="listArea">${remindersTable(state.listQ)}</div>`);
+      case "documents": return pageShell("Documents", "Every document across matters", `
+      <div class="chips" style="margin-bottom:12px">${["All", ...DOC_TYPES].map(t => chip(t, "pgDtype", t, state.pgDtype)).join("")}</div>
+      ${searchBox("Search by document name, matter or borrower")}<div id="listArea">${docsTable(state.listQ)}</div>`);
+      case "advocates": return pageShell("Advocates", "Panel advocates, their matters and upcoming hearings", `${searchBox("Search by name or firm")}<div id="listArea">${advocatesTable(state.listQ)}</div>`);
+      case "reports": return reportsView();
+      case "integrations": return integrationsView();
+      default: return dashboardView();
+    }
+  }
+
+  // ---------- Events ----------
+  function closeResults(e) {if (!e.target.closest || !e.target.closest(".searchrow")) {const r = document.getElementById("results"); if (r) r.hidden = true;} }
+  document.addEventListener("click", e => {
+    const el = e.target.closest("[data-action]");
+    if (!el || el.disabled) {closeResults(e); return;}
+    const a = el.dataset.action, v = el.dataset.value;
+    if (a === "back") {set({step: "creds", err: ""}); return;}
+    if (a === "portal") return;
+    if (a === "top") {e.preventDefault(); go({area: "top", top: v, dept: null}); return;}
+    if (a === "left") {go({area: "left", left: v}); return;}
+    if (a === "dept") {e.preventDefault(); go({area: "top", top: "dept", dept: v}); return;}
+    if (a === "new-in") {go({area: "top", top: "setup", setupDept: v}); return;}
+    if (a === "openMatter") {e.preventDefault(); go({matterId: v, backTo: el.dataset.from || "", mtab: "parties", mpcat: "All", mdtype: "All", mcdir: "All", mrstat: "All"}); return;}
+    if (a === "back-matter") {go({}); return;}
+    if (a === "focusSearch") {document.getElementById("search")?.focus(); return;}
+    if (a === "mtab") {set({mtab: v, panel: null}); return;}
+    if (a === "setf") {set({[el.dataset.k]: v}); return;}
+    if (a === "panel") {set({panel: {kind: v, i: Number(el.dataset.i)}}); return;}
+    if (a === "panel-close") {set({panel: null}); return;}
+    if (a === "stage-ask") {set({confirmStage: true}); return;}
+    if (a === "stage-cancel") {set({confirmStage: false}); return;}
+    if (a === "stage-do") {
+      const m = matterOf(state.matterId);
+      if (m && m.stageIndex < stagesOf(m).length - 1) {m.stageDates = m.stageDates || {}; m.stageDates[m.stageIndex] = TODAY; m.stageIndex++; toast("Moved to " + stageName(m));}
+      set({confirmStage: false}); return;
+    }
+    if (a === "send-chaser") {
+      const m = matterOf(v); const r = m && m.reminders[Number(el.dataset.i)];
+      if (r) {r.status = "Sent"; m.comms.unshift({date: TODAY, dir: "Sent", party: r.to, channel: r.channel, subject: r.subject, summary: "Chaser sent from the reminders list."}); toast("Chaser sent to " + r.to);}
+      render(); return;
+    }
+    if (a === "copy") {navigator.clipboard?.writeText(v).then(() => toast("Copied")).catch(() => toast("Select the text and copy it")); if (!navigator.clipboard) toast("Select the text and copy it"); return;}
+    if (a === "open-copy") {toast("Order copies open from the document system in the live build"); return;}
+    if (a === "shiftDay") {set({day: addDays(state.day, Number(v))}); return;}
+    if (a === "today") {set({day: TODAY}); return;}
+    if (a === "cfg") {set({cfg: v, cfgMsg: ""}); return;}
+    if (a === "cfg-close") {set({cfg: null}); return;}
+    if (a === "cfg-test") {
+      const u = document.getElementById("cu"); const msg = document.getElementById("cfgMsg");
+      if (!u || !msg) return;
+      msg.textContent = /^https:\/\/\S+/.test(u.value.trim()) ? "Test passed in this prototype. A live test runs against the UAT endpoint once bank IT approves access." : "Enter an endpoint address that starts with https:// before testing.";
+      return;
+    }
+    if (a === "sync") {
+      const it = INTEG.find(i => i.key === v); if (it) {it.last = NOW; INTEG_LOG.unshift([NOW, it.name, "Manual sync", "Completed"]); toast(it.name + " synced");}
+      render(); return;
+    }
+    closeResults(e);
+  });
+  document.addEventListener("input", e => {
+    if (e.target.id === "search") {state.q = e.target.value; runSearch(state.q); return;}
+    if (e.target.id === "otp") {e.target.value = e.target.value.replace(/\D/g, "").slice(0, 6); return;}
+    if (e.target.dataset.listq !== undefined) {
+      state.listQ = e.target.value;
+      const area = document.getElementById("listArea"); if (area) area.innerHTML = listHTML();
+    }
+  });
+  document.addEventListener("change", e => {
+    if (e.target.id === "dayPick" && e.target.value) {set({day: e.target.value}); return;}
+    if (e.target.id === "sdept") {
+      // Only the matter-specific fields change, so anything already typed is kept.
+      const d = deptOf(e.target.value);
+      const specific = document.getElementById("specific"); if (specific) specific.innerHTML = specificFields(d.key);
+      const titles = document.querySelectorAll("#setup-form .section-title"); const last = titles[titles.length - 1]; if (last) last.textContent = "Details for " + d.name;
+      state.setupDept = d.key;
+    }
+  });
+  document.addEventListener("focusout", e => {
+    const inp = e.target; if (!inp.closest) return;
+    const w = inp.closest("[data-f]"); if (!w || !inp.form) return;
+    if (inp.hasAttribute("data-req") || inp.type === "email" || inp.hasAttribute("data-https") || inp.hasAttribute("data-num")) w.classList.toggle("bad", fieldBad(inp));
+  });
+  document.addEventListener("focusin", e => {if (e.target.id === "search" && state.q) runSearch(state.q);});
+  document.addEventListener("keydown", e => {
+    const s = document.getElementById("search");
+    if (e.target.id === "search" && e.key === "Enter") {const first = document.querySelector("#results .res"); if (first) first.click(); return;}
+    if (e.target.id === "search" && e.key === "Escape") {state.q = ""; e.target.value = ""; const r = document.getElementById("results"); if (r) r.hidden = true; return;}
+    if (e.key === "/" && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) && s) {e.preventDefault(); s.focus();}
+  });
+  document.addEventListener("submit", e => {
+    const f = e.target;
+    if (f.id === "login-form") {handleLogin(e); return;}
+    const kind = f.dataset.form; if (!kind) return;
+    e.preventDefault();
+    if (!validateForm(f)) return;
+    const v = name => (f.elements[name] || {}).value || "";
+    const m = matterOf(state.matterId);
+    switch (kind) {
+      case "party": {
+        const name = v("name").trim(), cat = v("cat");
+        if (!PEOPLE.some(p => p.name === name)) PEOPLE.push({name, desig: v("desig").trim(), org: v("org").trim(), email: v("email").trim(), phone: v("phone").trim(), cat});
+        m.parties.push({name, cat, role: v("role").trim()});
+        set({panel: null}); toast(name + " added to " + m.id); return;
+      }
+      case "upload": {
+        const file = f.elements.file.files[0];
+        m.docs.unshift({name: file.name, type: v("dtype"), date: v("ddate"), by: USER.name, ver: "v1", status: v("dstatus")});
+        set({panel: null}); toast("Saved " + file.name); return;
+      }
+      case "serve": {
+        const n = m.notices[Number(f.dataset.i)];
+        n.served = v("served"); n.status = v("status") || "Served";
+        if (v("ref").trim()) n.ref = v("ref").trim();
+        set({panel: null}); toast("Service recorded"); return;
+      }
+      case "chaser": {
+        m.reminders.push({date: v("date"), to: v("to"), channel: v("channel"), subject: v("subject").trim(), status: "Scheduled"});
+        set({panel: null, mrstat: "All"}); toast("Chaser scheduled for " + fmt(v("date"))); return;
+      }
+      case "compose": {
+        m.comms.unshift({date: TODAY, dir: "Sent", party: v("to"), channel: "Email", subject: v("subject").trim(), summary: v("message").trim()});
+        set({panel: null, mcdir: "All"}); toast("Saved to " + m.id); return;
+      }
+      case "person": {
+        PEOPLE.push({name: v("name").trim(), desig: v("desig").trim(), org: v("org").trim(), email: v("email").trim(), phone: v("phone").trim(), cat: v("cat")});
+        set({panel: null, pgCat: "All"}); toast("Added to the directory"); return;
+      }
+      case "cfg": {
+        const it = INTEG.find(i => i.key === f.dataset.key);
+        it.env = v("env"); it.owner = v("owner").trim(); it.note = "Settings saved. " + (it.status === "Connected" ? "Live." : "Waiting for bank IT approval.");
+        if (it.status === "Not configured") it.status = "Pending approval";
+        INTEG_LOG.unshift([NOW, it.name, "Settings saved (" + v("env") + ", " + v("schedule").toLowerCase() + ")", "Waiting for approval"]);
+        set({cfg: null, cfgMsg: ""}); toast(it.name + " settings saved"); return;
+      }
+      case "setup": {
+        const d = deptOf(v("dept"));
+        const n = matters.filter(x => x.dept === d.key).length;
+        const id = `${d.prefix}-2026-${String(1000 + matters.length).padStart(4, "0")}`;
+        const extra = {};
+        (FIELDS[d.key] || []).forEach(([name, label]) => {extra[label] = v(name).trim();});
+        matters.push({
+          id, dept: d.key, borrower: v("borrower").trim(), account: v("account").trim(), branch: v("branch").trim(),
+          amount: Number(v("amount").replace(/[,₹\s]/g, "")), stageIndex: 0, stageDates: {}, legal: v("legal"), advocate: v("advocate") || "Unassigned",
+          recovery: "Unassigned", deadline: v("deadline"), forum: v("forum").trim(), caseNo: "", nextAction: "First action on this file set",
+          individual: d.key === "persons", parties: [{name: v("borrower").trim(), cat: "External", role: "Borrower"}, {name: v("legal"), cat: "Internal", role: "Legal owner"}],
+          docs: [], notices: [], reminders: [], orders: [], comms: [], diary: [[v("deadline"), "First deadline", "Deadline"]], extra
+        });
+        go({area: "top", top: "dept", dept: d.key});
+        toast("File set " + id + " created in " + d.name); return;
+      }
+    }
+  });
+  render();
+</script>
